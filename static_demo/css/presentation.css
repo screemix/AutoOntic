@@ -1,0 +1,167 @@
+/* Desktop presentation layout. Narrow screens keep normal document flow. */
+:root { --demo-header:100px; --demo-height:calc(100dvh - var(--demo-header)); }
+.presentation-expand { position:absolute; right:10px; top:10px; z-index:5; padding:5px 10px; font-size:12px; background:var(--surface); }
+.presentation-dialog { width:calc(100vw - 32px); max-width:none; height:calc(100dvh - 32px); max-height:none; margin:auto; padding:48px 16px 16px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:var(--radius); }
+.presentation-dialog::backdrop { background:rgba(0,0,0,.8); }
+.presentation-close { position:absolute; top:8px; right:16px; z-index:20; }
+.presentation-dialog > .presentation-content { height:100%; overflow:auto; position:relative; }
+.presentation-dialog .pipeline-scroll, .presentation-dialog .auto-scroll { width:100%; height:100%; }
+.presentation-dialog .intro-map { width:100%; height:100%; max-height:none; }
+.presentation-dialog .explorer-canvas { height:calc(100% - 130px); min-height:180px; }
+@media(min-width:1100px) and (min-height:600px) {
+  .global-topbar { flex-direction:row; align-items:center; gap:16px; padding:8px 20px; flex-wrap:nowrap; }
+  .global-brand { --brand-logo-width:76px; align-self:center; padding:0; gap:24px; font-size:24px; }
+  .brand-logo { width:76px; }
+  .global-nav { flex:1; justify-content:flex-end; gap:2px; }
+  .global-nav a { padding:8px; font-size:13px; }
+  main#sections { min-height:0; }
+  .view, .walkthrough-page, .person-page, .ontology-page { width:100%; max-width:1800px; padding:14px 24px; }
+  .view.active { display:flex; flex-direction:column; height:var(--demo-height); min-height:0; }
+  .view-head { margin:0 0 10px; }
+  .view-head h1, .view-head h2 { font-size:26px; line-height:1.2; margin:0 0 6px; }
+  .view-head p { font-size:14px; line-height:1.45; margin:0; }
+  .btn { padding:7px 13px; }
+  .tabbar { margin:0 0 10px; }
+  .tab { padding:8px 14px; }
+  /* Main page: both methods, their visuals and repository links stay together. */
+  .intro-heading { flex:none; margin:0 0 12px; }
+  .intro-heading h1 { font-size:clamp(34px,3vw,48px); text-align:center; margin-bottom:8px; }
+  .intro-heading p { font-size:14px; line-height:1.45; }
+  .intro-methods { flex:1; min-height:0; gap:16px; }
+  .intro-method { display:flex; flex-direction:column; min-height:0; padding:16px; }
+  .intro-method-heading { flex:none; gap:8px; }
+  .intro-method-heading > div { width:100%; }
+  .intro-method h2 { font-size:18px; font-weight:400; margin:0 0 8px; }
+  .intro-method-points { gap:4px; }
+  .intro-method-points li { font-size:13px; line-height:1.4; }
+  .intro-method-heading > a { align-self:flex-end; font-size:13px; }
+  .intro-scene { position:relative; flex:1; min-height:100px; margin:10px 0; padding:10px 0 0; overflow:hidden; }
+  .intro-map { height:100%; width:100%; }
+  .intro-repository { flex:none; padding-top:8px; margin-top:0; gap:12px; }
+  .intro-repository img { width:76px; height:76px; }
+  .intro-repository strong, .intro-repository span span { font-size:13px; }
+  /* Chapter and scene controls share the same row as the scene title. */
+  .walkthrough-page { height:var(--demo-height); display:flex; flex-direction:column; min-height:0; }
+  .chapter-nav { margin:0 0 10px; gap:10px; flex:none; }
+  .chapter-button { padding:9px 14px; font-size:14px; }
+  .walkthrough-player { flex:1; min-height:0; display:grid; grid-template-columns:1fr 110px; grid-template-rows:auto minmax(0,1fr); gap:10px; }
+  .explanation-controls { grid-column:2; grid-row:1; padding:0; margin:0; border:0; gap:8px; }
+  .explanation-arrow { width:38px; height:38px; }
+  .stage-heading { grid-column:1; grid-row:1; margin:0; align-self:center; }
+  .stage-heading h2 { font-size:21px; line-height:1.25; margin:0; }
+  .stage-heading p { font-size:13px; margin:4px 0 0; line-height:1.4; }
+  .work-panel, .auto-stage { grid-column:1 / -1; grid-row:2; padding:12px; min-height:0; position:relative; }
+  #stageWorkspace { height:100%; min-height:0; position:relative; overflow:auto; }
+  #stageWorkspace:has(.pipeline-scroll) { display:flex; flex-direction:column; }
+  .pipeline-scroll { flex:1; min-height:0; overflow:hidden; }
+  .pipeline-graph, .pipeline-graph.with-source { height:100%; width:100%; min-width:0; }
+  .training-selector { margin-bottom:6px; gap:6px; }
+  .training-choice { padding:5px 10px; font-size:13px; }
+  .training-legend { margin-top:6px; font-size:12px; }
+  .training-prompt { padding-top:8px; margin:8px 0 0; }
+  .training-prompt strong, .training-prompt p { font-size:14px; line-height:1.4; }
+  .mapping-detail { position:absolute; bottom:12px; left:12px; right:12px; z-index:10; max-height:35%; overflow:auto; background:var(--surface); box-shadow:0 6px 30px #0008; }
+  .graph-question { margin:0 0 10px; font-size:17px; }
+  .rag-passages { gap:12px; margin:10px 0; }
+  .rag-passage, .rag-missed { padding:12px; }
+  .rag-missed { margin:10px 0; }
+  .rag-passage p, .rag-missed p { margin-top:6px; font-size:14px; }
+  .answer-scroll { overflow:hidden; }
+  .answer-chain { width:100%; height:auto; max-height:32vh; }
+  .auto-scroll { height:100%; overflow:hidden; position:relative; }
+  .auto-board { position:absolute; top:0; left:0; margin:0; transform-origin:top left; }
+  /* The statistics frame uses the screen width instead of stacking both figures. */
+  #stageWorkspace:has(.occ-composition) { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:24px; }
+  .occ-composition, .occ-results { min-width:0; overflow:auto; padding:0 6px; }
+  .occ-results { border:0; margin:0; }
+  .occ-composition h3, .occ-results h3 { font-size:19px; margin:0 0 12px; }
+  .occ-stack { height:48px; margin:12px 0; }
+  .occ-table { min-width:0; }
+  .occ-table th, .occ-table td { padding:12px 6px; font-size:12px; }
+  .occ-table small { font-size:11px; }
+  .occ-benchmarks { gap:10px; }
+  .occ-benchmark { padding:12px; }
+  .occ-benchmark-heading { gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .occ-benchmark-heading h4 { font-size:16px; }
+  .occ-benchmark-heading .occ-gain { padding:3px 5px; }
+  .occ-bar-row { grid-template-columns:62px minmax(0,1fr) 30px; gap:6px; font-size:12px; margin:9px 0; }
+  .occ-track { height:17px; }
+  /* Dossier text and inspector scroll independently; the graph stays visible. */
+  .corpus-heading h2 { font-size:24px; }
+  .corpus-heading .eyebrow { margin:0 0 4px; }
+  .corpus-tabs { margin-bottom:10px; }
+  .corpus-workspace { flex:1; min-height:0; align-items:stretch; gap:16px; }
+  .corpus-reading { overflow:auto; min-height:0; padding:14px; }
+  .corpus-graph-panel { display:flex; flex-direction:column; min-height:0; }
+  .corpus-graph-heading { margin-bottom:6px; }
+  .corpus-graph-heading h3 { font-size:18px; }
+  #corpusGraphContext { margin-bottom:6px; }
+  .corpus-legend { margin-bottom:6px; }
+  .corpus-graph-body { flex:1; min-height:0; }
+  .corpus-graph-frame, #corpusGraphHosts, .corpus-network { height:100%; min-height:0; }
+  .corpus-inspector { overflow:auto; max-height:100%; padding:14px; }
+  .corpus-document-text { max-height:none; }
+  .corpus-search-results { max-height:110px; overflow:auto; }
+  /* Personal search: compact form, fixed graph area and independent sources. */
+  .person-page { height:var(--demo-height); display:flex; flex-direction:column; }
+  .person-form { flex:none; padding:10px 14px; display:grid; grid-template-columns:140px 1fr; align-items:center; column-gap:12px; }
+  .person-form label { margin:0; font-size:14px; }
+  .person-form p { grid-column:2; margin:4px 0 0; font-size:12px; }
+  .search-status { margin:6px 0; font-size:13px; }
+  .search-status:empty { margin:0; }
+  #personResult { flex:1; min-height:0; display:flex; flex-direction:column; margin-top:10px; }
+  .result-head h2 { font-size:20px; margin:0 0 8px; }
+  .person-result-layout { flex:1; min-height:0; gap:16px; }
+  .person-summary { height:100%; overflow:auto; padding:14px; }
+  .person-summary h3 { font-size:18px; margin-bottom:8px; }
+  .person-result-layout > div { display:flex; flex-direction:column; min-height:0; position:relative; }
+  .person-page .graph-frame.tall { flex:1; min-height:0; }
+  .person-page .graph-frame .graph-container { height:100%; }
+  .person-legend { margin-bottom:6px; font-size:12px; }
+  .person-result-layout > div > .panel-note { margin:6px 0 0; font-size:12px; }
+  .facts-details { margin-top:6px; max-height:25%; overflow:auto; }
+  /* Hierarchy and entity graph share the available width and full panel height. */
+  .ontology-page { height:var(--demo-height); }
+  #ontologyDetail { height:100%; display:flex; flex-direction:column; }
+  .ontology-controls { margin:0 0 8px; }
+  .ontology-controls select { padding:6px 10px; }
+  .ontology-page .tabpanel.active { flex:1; min-height:0; }
+  #ontologyExplorer, .explorer-layout { height:100%; min-height:0; margin:0; }
+  .explorer-layout { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:minmax(0,1fr); gap:14px; }
+  .explorer-hierarchy, .explorer-entities { display:flex; flex-direction:column; position:relative; min-height:0; padding:10px 14px; }
+  .explorer-toolbar, .explorer-zoom { margin-bottom:6px; gap:8px; }
+  .explorer-toolbar h3 { font-size:15px; }
+  .explorer-toolbar input, .explorer-toolbar select { padding:4px 8px; }
+  .explorer-toolbar .btn, .explorer-zoom .btn { padding:3px 9px; }
+  .explorer-zoom { position:absolute; right:14px; bottom:14px; z-index:3; }
+  .explorer-canvas { flex:1; min-height:0; height:auto; }
+  .selected-type-chips { margin-bottom:4px; gap:4px; }
+  .selected-type-chip { padding:3px 8px; font-size:12px; }
+  .entity-legend { margin-top:4px; font-size:12px; }
+  .entity-inspector { position:absolute; bottom:12px; left:12px; right:12px; max-height:55%; overflow:auto; background:var(--surface); padding:12px; z-index:4; }
+  .type-search-results { position:absolute; top:84px; left:14px; right:14px; z-index:5; }
+  #tab-constraints.active { display:flex; flex-direction:column; }
+  .constraints-table-wrap { min-height:0; overflow:auto; }
+  .constraints-controls { margin-bottom:10px; }
+  .ontology-catalog { margin:14px 0; }
+  .ontology-card { padding:20px; }
+  .presentation-dialog { padding:48px 16px 16px; }
+  .presentation-dialog .presentation-content { overflow:auto; }
+  .presentation-dialog .explorer-hierarchy, .presentation-dialog .explorer-entities { height:100%; }
+}
+
+/* Explicitly preserve hidden states against desktop flex/grid rules. */
+[hidden], .presentation-dialog:not([open]) { display:none !important; }
+.intro-scene, .work-panel, .auto-stage, .explorer-hierarchy, .explorer-entities { position:relative; }
+.presentation-dialog[open] { display:block; width:calc(100vw - 32px); height:calc(100dvh - 32px); max-width:none; max-height:none; }
+.presentation-dialog .auto-board { position:absolute; top:0; left:0; margin:0; transform-origin:top left; }
+.presentation-dialog .graph-frame, .presentation-dialog .graph-container, .presentation-dialog #corpusGraphHosts { height:100%; min-height:0; }
+.presentation-dialog .graph-frame.tall .graph-container { height:100%; }
+
+/* Explanations use the full workspace width instead of an 850px text column. */
+#stageDescription { max-width:none; width:100%; font-size:16px; line-height:1.5; }
+@media(min-width:1100px) and (min-height:600px) {
+  .walkthrough-player:has(#stageDescription:not([hidden])) > .stage-heading { grid-column:1 / -1; }
+  .walkthrough-player:has(#stageDescription:not([hidden])) > .stage-heading h2 { padding-right:120px; }
+  .walkthrough-player:has(#stageDescription:not([hidden])) > .explanation-controls { align-self:start; z-index:1; }
+}

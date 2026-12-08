@@ -1,0 +1,55 @@
+--- a/src/wikontic/db/mongo_backend.py
++++ b/src/wikontic/db/mongo_backend.py
+@@ -1,6 +1,8 @@
+ from __future__ import annotations
+ 
+ import time
++import math
++import os
+ from dataclasses import dataclass, field
+ from typing import Any, Dict, Iterable, List, Optional
+ 
+@@ -10,7 +12,7 @@
+ from .interfaces import VectorQuery
+ 
+ # Poll Atlas Search index lifecycle instead of a fixed sleep after create/drop.
+-SEARCH_INDEX_BUILD_TIMEOUT_SECONDS = 120
++SEARCH_INDEX_BUILD_TIMEOUT_SECONDS = 600
+ SEARCH_INDEX_DROP_TIMEOUT_SECONDS = 60
+ # Retry $vectorSearch when recent writes may not be indexed yet (Atlas lag).
+ SEARCH_INDEX_SYNC_MAX_ATTEMPTS = 8
+@@ -25,11 +27,23 @@
+ 
+ 
+ def _wait_search_index_ready(
+-    collection: Any, index_name: str, timeout: float = SEARCH_INDEX_BUILD_TIMEOUT_SECONDS
++    collection: Any, index_name: str, timeout: Optional[float] = None
+ ) -> None:
++    if timeout is None:
++        timeout = float(os.getenv(
++            "WIKONTIC_SEARCH_INDEX_TIMEOUT_SECONDS",
++            str(SEARCH_INDEX_BUILD_TIMEOUT_SECONDS),
++        ))
++    if not math.isfinite(timeout) or timeout <= 0:
++        raise ValueError("Search index readiness timeout must be a positive finite number.")
+     deadline = time.monotonic() + timeout
++    last_state = "index not visible"
+     while time.monotonic() < deadline:
+         existing = _find_search_index(collection, index_name)
++        last_state = (
++            f"status={existing.get('status')!r}, queryable={existing.get('queryable')!r}"
++            if existing is not None else "index not visible"
++        )
+         if existing is None:
+             time.sleep(0.5)
+             continue
+@@ -44,7 +58,8 @@
+         time.sleep(1)
+     raise RuntimeError(
+         f"MongoDB search index {index_name!r} on {collection.name!r} did not "
+-        f"become READY within {timeout:.0f}s."
++        f"become READY within {timeout:.0f}s. Last observed state: {last_state}. "
++        "The index may still be building; inspect list_search_indexes() and mongot logs."
+     )
+ 
+ 

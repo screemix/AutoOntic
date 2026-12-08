@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wikontic — поиск человека</title>
+  <link rel="stylesheet" href="assets/vendor/vis-network/vis-network.min.css">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/typography.js"></script>
+  <link rel="stylesheet" href="css/person.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <script src="js/navigation.js"></script>
+  <link rel="stylesheet" href="css/presentation.css">
+</head>
+
+<body>
+  <header class="topbar global-topbar">
+    <a class="brand global-brand" href="index.html#intro"><img class="brand-logo"
+        src="assets/AIRI_anniversary_logo_flat_white_ru.png" alt="AIRI — 5 лет" width="104" height="43"><span class="brand-methods"><img class="brand-method-logo" src="assets/header-wikontic-bbb350cd5b09.png" alt="Wikontic" width="1013" height="189"><span class="brand-x" aria-hidden="true">×</span><img class="brand-method-logo" src="assets/header-autoontic-3b95cd07374f.png" alt="AutoOntic" width="1184" height="202"></span></a>
+    <nav class="global-nav" aria-label="Разделы демонстрации">
+      <a href="index.html#intro" data-nav="intro">Главная</a>
+      <a href="walkthrough.html" data-nav="wikontic">Wikontic</a>
+      <a href="index.html#dossiers" data-nav="dossiers">Wikontic: пример</a>
+      <a href="person.html" data-nav="personal">Персональный граф</a>
+      <a href="autoontic.html" data-nav="auto-method">AutoOntic</a>
+      <a href="ontology.html" data-nav="autoontik">AutoOntic: примеры</a>
+    </nav>
+  </header>
+  <main class="person-page">
+    <div class="view-head">
+      <h1>Составьте свой персональный граф</h1>
+      <p>Wikontic найдёт информацию в интернете, извлечёт факты и покажет связи людей и организаций в графе знаний.
+      </p>
+    </div>
+    <form id="personForm" class="person-form">
+      <label for="personName">Имя и фамилия</label>
+      <div class="search-row">
+        <input id="personName" name="person" type="text" required minlength="2" maxlength="200"
+          placeholder="Например, Стив Джобс" autocomplete="name" aria-describedby="searchHint">
+        <button class="btn btn-primary" id="searchBtn" type="submit">Найти и построить граф →</button>
+      </div>
+      <p id="searchHint">Можно добавить профессию или компанию, чтобы уточнить результат поиска.</p>
+    </form>
+    <div id="searchStatus" class="search-status" role="status" aria-live="polite"></div>
+    <section id="personResult" hidden aria-label="Результат поиска">
+      <div class="result-head">
+        <h2 id="resultTitle"></h2>
+      </div>
+      <div class="person-result-layout">
+        <aside class="person-summary">
+          <h3>Что удалось найти</h3>
+          <p id="personSummary"></p>
+          <h3>Источники</h3>
+          <ul id="personSources"></ul>
+        </aside>
+        <div>
+          <div class="graph-legend-mini person-legend">
+            <span><i class="dot dot-entity"></i>сущность из новых фактов</span>
+            <span><i class="dot dot-existing"></i>связь из графа</span>
+            <span><i class="dot dot-statement"></i>квалификаторы</span>
+          </div>
+          <div class="graph-frame tall">
+            <div class="graph-container" id="personGraph" aria-label="Граф связей человека"></div>
+            <div id="personNodePanel" class="node-panel" hidden></div>
+          </div>
+          <p class="panel-note">Нажмите на узел, чтобы увидеть его связи. Граф можно перемещать и масштабировать.</p>
+          <details class="facts-details">
+            <summary>Факты и связи из графа</summary>
+            <div id="personFacts"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="assets/vendor/vis-network/vis-network.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/graph.js"></script>
+  <script src="js/person.js"></script>
+<script src="js/presentation.js"></script>
+</body>
+
+</html>

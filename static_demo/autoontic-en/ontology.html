@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoOntic examples</title>
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/ontology.css">
+  <link rel="stylesheet" href="../assets/vendor/vis-network/vis-network.min.css">
+  <link rel="stylesheet" href="../css/navigation.css">
+
+
+  <link rel="stylesheet" href="../css/presentation.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+
+<body>
+  <header class="topbar global-topbar">
+    <a class="brand global-brand" href="index.html">
+      <span class="brand-methods"><img class="brand-method-logo" src="../assets/header-autoontic-3b95cd07374f.png"
+        alt="AutoOntic" width="1184" height="202"></span>
+    </a>
+    <nav class="global-nav" aria-label="Demo navigation">
+      <a href="index.html">How it works</a>
+      <a href="ontology.html" aria-current="page">Explore examples</a>
+    </nav>
+  </header>
+  <main class="ontology-page">
+    <section id="ontologyChooser" aria-labelledby="ontologyChooserTitle">
+      <div class="view-head">
+        <h1 id="ontologyChooserTitle">Choose a domain</h1>
+        <p class="view-sub">Select types to explore their entities and relationships, or open the Constraints tab to see which types a relation connects.</p>
+      </div>
+      <p id="ontologyMessage" class="panel-note" role="status"></p>
+      <div class="ontology-catalog" id="ontologyCatalog"></div>
+      <p class="panel-note ontology-catalog-note">Business dossier entity names and source values appear as recorded in the original corpus.</p>
+    </section>
+    <section id="ontologyDetail" hidden>
+      <div class="ontology-controls">
+        <div><label for="ontologyCorpus">Corpus</label><select id="ontologyCorpus"></select></div>
+      </div>
+      <div class="view-head">
+        <h2 id="ontologyTitle">AutoOntic</h2>
+        </div>
+
+      <div class="tabbar" id="autoontikTabs" role="tablist" aria-label="Ontology and constraints">
+        <button class="tab" data-tab="after" id="ontologyTab-after" role="tab" aria-controls="tab-after">Ontology and graph</button>
+        <button class="tab" data-tab="constraints" id="ontologyTab-constraints" role="tab"
+          aria-controls="tab-constraints">Constraints</button>
+      </div>
+
+      <div class="tabpanel" id="tab-after" role="tabpanel" aria-labelledby="ontologyTab-after">
+        <div id="ontologyExplorer" class="ontology-explorer">
+          <div class="explorer-layout">
+            <section class="explorer-hierarchy" aria-label="Select types in the hierarchy">
+              <div class="explorer-toolbar">
+                <h3>Type hierarchy</h3><span class="panel-note"></span>
+              </div>
+              <div class="explorer-toolbar"><input id="typeSearch" type="search" placeholder="Find a type…"
+                  aria-label="Find a type in the hierarchy"></div>
+              <div id="typeSearchResults" class="type-search-results" hidden></div>
+              <div class="explorer-zoom"><button class="btn" id="treeZoomOut"
+                  aria-label="Zoom out of hierarchy">−</button><button
+                  class="btn" id="treeZoomIn" aria-label="Zoom into hierarchy">+</button></div>
+              <div class="explorer-canvas" id="hierarchyCanvas"><svg id="hierarchySvg" role="group"
+                  aria-label="Interactive type hierarchy"></svg></div>
+              </section>
+            <section class="explorer-entities" aria-label="Graph of selected types">
+              <div class="explorer-toolbar">
+                <h3>Entity graph</h3>
+              </div>
+              <div id="selectedTypeChips" class="selected-type-chips"></div>
+              <div class="explorer-toolbar"><button class="btn" id="clearTypes">Clear selection</button><label>Node limit
+                  <select id="graphNodeLimit">
+                    <option>50</option>
+                    <option selected>150</option>
+                    <option>250</option>
+                    <option>400</option>
+                  </select></label></div>
+              <div class="explorer-zoom"><button class="btn" id="graphZoomOut"
+                  aria-label="Zoom out of graph">−</button><button
+                  class="btn" id="graphZoomIn" aria-label="Zoom into graph">+</button></div>
+              <p id="entityGraphMessage" class="panel-note" role="status" hidden></p>
+              <div class="explorer-canvas" id="entityCanvas">
+                <div id="entityNetwork" class="entity-network" aria-label="Graph of selected types and their neighbors"></div>
+              </div>
+              <div id="entityLegend" class="entity-legend"></div>
+              <div id="entityInspector" class="entity-inspector" hidden></div>
+            </section>
+          </div>
+        </div>
+        </div>
+
+      <div class="tabpanel" id="tab-constraints" role="tabpanel" aria-labelledby="ontologyTab-constraints">
+        <div class="constraints-controls">
+          <div class="strength-filters" id="strengthFilters"></div>
+          <input type="text" id="constraintSearch" placeholder="Search by relation…"
+            aria-label="Search constraints by relation">
+        </div>
+        <div class="constraints-table-wrap">
+          <table class="constraints-table" id="constraintsTable"></table>
+        </div>
+        </div>
+    </section>
+  </main>
+  <script src="../js/ontology-data.js"></script>
+  <script src="english.js"></script>
+  <script src="../assets/vendor/d3.min.js"></script>
+  <script src="../js/ontology-explorer-model.js"></script>
+  <script src="../assets/vendor/vis-network/vis-network.min.js"></script>
+  <script src="../js/graph.js"></script>
+  <script src="../js/ontology-explorer.js"></script>
+  <script src="../js/ontology.js"></script>
+<script src="../js/presentation.js"></script>
+</body>
+
+</html>

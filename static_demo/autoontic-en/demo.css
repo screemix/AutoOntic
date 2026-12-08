@@ -1,0 +1,13 @@
+.global-nav a[aria-current="page"] {
+  border-bottom-color: var(--autoontic, #92c7ff);
+}
+
+.auto-page .explanation-controls {
+  grid-template-columns: max-content max-content;
+}
+
+@media (min-width: 1100px) and (min-height: 600px) {
+  .auto-page .walkthrough-player {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+}

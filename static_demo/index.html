@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Wikontic × AutoOntic — от текста к онтологии</title>
+<link href="assets/vendor/vis-network/vis-network.min.css" rel="stylesheet"/>
+<link href="assets/fonts/fonts.css" rel="stylesheet"/>
+<link href="css/style.css" rel="stylesheet"/>
+<link href="css/corpus.css" rel="stylesheet"/>
+<link href="css/intro.css" rel="stylesheet"/>
+<script src="js/typography.js"></script>
+<link href="css/navigation.css" rel="stylesheet"/>
+<script src="js/navigation.js"></script>
+  <link rel="stylesheet" href="css/presentation.css">
+</head>
+<body>
+<header class="topbar global-topbar">
+    <a class="brand global-brand" href="index.html#intro"><img class="brand-logo"
+        src="assets/AIRI_anniversary_logo_flat_white_ru.png" alt="AIRI — 5 лет" width="104" height="43"><span class="brand-methods"><img class="brand-method-logo" src="assets/header-wikontic-bbb350cd5b09.png" alt="Wikontic" width="1013" height="189"><span class="brand-x" aria-hidden="true">×</span><img class="brand-method-logo" src="assets/header-autoontic-3b95cd07374f.png" alt="AutoOntic" width="1184" height="202"></span></a>
+    <nav class="global-nav" aria-label="Разделы демонстрации">
+      <a href="index.html#intro" data-nav="intro">Главная</a>
+      <a href="walkthrough.html" data-nav="wikontic">Wikontic</a>
+      <a href="index.html#dossiers" data-nav="dossiers">Wikontic: пример</a>
+      <a href="person.html" data-nav="personal">Персональный граф</a>
+      <a href="autoontic.html" data-nav="auto-method">AutoOntic</a>
+      <a href="ontology.html" data-nav="autoontik">AutoOntic: примеры</a>
+    </nav>
+  </header>
+<main id="sections">
+<!-- 0 — INTRO -->
+<section class="view" id="view-intro">
+<div class="intro-heading"><div><h1>Из текстов - в структурированные знания</h1></div></div><div class="intro-methods"><section aria-labelledby="introWikonticTitle" class="intro-method intro-wikontic">
+<div class="intro-method-heading"><div><h2 id="introWikonticTitle"><img class="intro-method-logo" src="assets/logo-wikontic.png" width="64" height="48" alt=""><span class="intro-method-title-text">Wikontic преобразует тексты в связные и верифицируемые графы знаний</span></h2></div></div>
+<div class="intro-scene"><svg aria-label="Три досье объединяются в граф: Анна основала Вектор, Вектор выпускает датчики. Вектор и Спектр связаны общим адресом." class="intro-map" role="img" viewBox="0 0 960 450"><defs><marker id="wikiFlow" markerHeight="6" markerWidth="6" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"><path d="M0 0L10 5L0 10z"></path></marker></defs><g transform="translate(0 0)"><g class="reveal stage-0"><rect class="source-card" height="92" rx="12" width="300" x="20" y="44"></rect><text class="source-card-text" x="170" y="79.5" text-anchor="middle" dominant-baseline="middle">Анна основала «Вектор».</text><text class="source-card-text" x="170" y="100.5" text-anchor="middle" dominant-baseline="middle">Компания выпускает датчики.</text></g><g class="reveal stage-0"><rect class="source-card" height="92" rx="12" width="300" x="20" y="153"></rect><text class="source-card-text" x="170" y="188.5" text-anchor="middle" dominant-baseline="middle">«Вектор» находится по адресу</text><text class="source-card-text" x="170" y="209.5" text-anchor="middle" dominant-baseline="middle">Лесная, 8.</text></g><g class="reveal stage-0"><rect class="source-card" height="92" rx="12" width="300" x="20" y="262"></rect><text class="source-card-text" x="170" y="297.5" text-anchor="middle" dominant-baseline="middle">«Спектр» зарегистрирован</text><text class="source-card-text" x="170" y="318.5" text-anchor="middle" dominant-baseline="middle">по адресу ул. Лесная, д. 8.</text></g></g><g transform="translate(0 0)"><g class="reveal stage-1"><path class="map-edge" d="M570 90H748" marker-end="url(#wikiFlow)"></path><text class="edge-label" x="658" y="78">основала</text></g><g class="reveal stage-2"><path class="map-edge" d="M815 119V192" marker-end="url(#wikiFlow)"></path><text class="edge-label" x="850" y="162">выпускает</text></g><g class="reveal stage-2"><path class="map-edge" d="M748 100L588 303" marker-end="url(#wikiFlow)"></path><text class="edge-label" x="643" y="200">адрес</text></g><g class="reveal stage-3"><path class="map-edge" d="M750 332H605" marker-end="url(#wikiFlow)"></path><text class="edge-label" x="681" y="319">адрес</text></g><g class="reveal stage-1"><rect class="map-node" height="58" rx="12" width="125" x="445" y="61"></rect><text class="node-title" x="507.5" y="86">Анна</text><text class="node-sub" x="507.5" y="105">Человек</text></g><g class="reveal stage-1"><rect class="map-node" height="58" rx="12" width="145" x="748" y="61"></rect><text class="node-title" x="820.5" y="86">Вектор</text><text class="node-sub" x="820.5" y="105">Компания</text></g><g class="reveal stage-2"><rect class="map-node" height="58" rx="12" width="145" x="748" y="192"></rect><text class="node-title" x="820.5" y="217">Датчики</text><text class="node-sub" x="820.5" y="236">Продукт</text></g><g class="reveal stage-2"><rect class="map-node" height="58" rx="12" width="160" x="445" y="303"></rect><text class="node-title" x="525.0" y="328">Лесная, 8</text><text class="node-sub" x="525.0" y="347">Общий адрес</text></g><g class="reveal stage-3"><rect class="map-node" height="58" rx="12" width="145" x="750" y="303"></rect><text class="node-title" x="822.5" y="328">Спектр</text><text class="node-sub" x="822.5" y="347">Компания</text></g><g class="reveal stage-3"><rect class="discovery" height="80" rx="18" width="470" x="435" y="292"></rect><text class="discovery-label" x="670" y="402">Общий адрес связывает компании из разных досье</text></g></g></svg></div>
+
+
+<a class="intro-repository" href="https://github.com/screemix/Wikontic" target="_blank" rel="noopener noreferrer" aria-label="Репозиторий Wikontic на GitHub">
+<img src="assets/qr-wikontic.png" width="148" height="148" alt="QR-код: https://github.com/screemix/Wikontic" loading="lazy">
+<span><strong>Wikontic на GitHub</strong><span>github.com/screemix/Wikontic</span></span>
+</a>
+</section><section aria-labelledby="introAutoOnticTitle" class="intro-method intro-autoontic">
+<div class="intro-method-heading"><div><h2 id="introAutoOnticTitle"><img class="intro-method-logo" src="assets/logo-autoontic.png" width="64" height="48" alt=""><span class="intro-method-title-text">AutoOntic создает онтологию и граф знаний по набору документов</span></h2></div></div>
+<div class="intro-scene"><svg aria-label="Из текстов строится онтология: производитель является организацией и выпускает продукт. Вектор и Спектр получают общий тип Производитель в графе." class="intro-map" role="img" viewBox="0 0 960 450"><defs><marker id="autoFlow" markerHeight="6" markerWidth="6" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"><path d="M0 0L10 5L0 10z"></path></marker></defs><g transform="translate(0 0)"><g class="reveal stage-0"><rect class="source-card" height="92" rx="12" width="300" x="20" y="44"></rect><text class="source-card-text" x="170" y="79.5" text-anchor="middle" dominant-baseline="middle">«Вектор» — производитель</text><text class="source-card-text" x="170" y="100.5" text-anchor="middle" dominant-baseline="middle">промышленных датчиков.</text></g><g class="reveal stage-0"><rect class="source-card" height="92" rx="12" width="300" x="20" y="153"></rect><text class="source-card-text" x="170" y="188.5" text-anchor="middle" dominant-baseline="middle">«Спектр» — изготовитель</text><text class="source-card-text" x="170" y="209.5" text-anchor="middle" dominant-baseline="middle">промышленного оборудования.</text></g></g><g transform="translate(0 0)"><g class="reveal stage-2"><path class="map-edge" d="M665 81V118H520V146" marker-end="url(#autoFlow)"></path><text class="edge-label" x="570" y="123">подтип</text></g><g class="reveal stage-1"><rect class="map-node" height="58" rx="12" width="170" x="580" y="44"></rect><text class="node-title" x="665.0" y="69">Организация</text><text class="node-sub" x="665.0" y="88">Общий тип</text></g><g class="reveal stage-2"><rect class="map-node" height="58" rx="12" width="190" x="425" y="146"></rect><text class="node-title" x="520.0" y="171">Производитель</text><text class="node-sub" x="520.0" y="190">изготовитель</text></g><g class="reveal stage-2"><rect class="map-node" height="58" rx="12" width="160" x="745" y="146"></rect><text class="node-title" x="825.0" y="171">Продукт</text><text class="node-sub" x="825.0" y="190">Общий тип</text></g><g class="reveal stage-2"><path class="map-edge" d="M615 175H745" marker-end="url(#autoFlow)"></path><text class="edge-label" x="680" y="162">выпускает</text></g><g class="reveal stage-3"><path class="map-edge" d="M585 309H745" marker-end="url(#autoFlow)"></path><text class="edge-label" x="665" y="296">выпускает</text></g><g class="reveal stage-3"><path class="map-edge" d="M585 398H745" marker-end="url(#autoFlow)"></path><text class="edge-label" x="665" y="385">выпускает</text></g><g class="reveal stage-3"><rect class="map-node" height="58" rx="12" width="160" x="425" y="280"></rect><text class="node-title" x="505.0" y="305">Вектор</text><text class="node-sub" x="505.0" y="324">Производитель</text></g><g class="reveal stage-3"><rect class="map-node" height="58" rx="12" width="160" x="425" y="369"></rect><text class="node-title" x="505.0" y="394">Спектр</text><text class="node-sub" x="505.0" y="413">Производитель</text></g><g class="reveal stage-3"><rect class="map-node" height="58" rx="12" width="160" x="745" y="280"></rect><text class="node-title" x="825.0" y="305">Датчики</text><text class="node-sub" x="825.0" y="324">Продукт</text></g><g class="reveal stage-3"><rect class="map-node" height="58" rx="12" width="160" x="745" y="369"></rect><text class="node-title" x="825.0" y="394">Оборудование</text><text class="node-sub" x="825.0" y="413">Продукт</text></g><g class="reveal stage-3"><text class="source-label" x="20" y="306">Разные названия → общий тип</text><text class="" x="20" y="335">Факты можно объединять</text><text class="" x="20" y="359">и искать по всей категории.</text></g></g></svg></div>
+
+<a class="intro-repository" href="https://github.com/screemix/AutoOntic" target="_blank" rel="noopener noreferrer" aria-label="Репозиторий AutoOntic на GitHub">
+<img src="assets/qr-autoontic.png" width="148" height="148" alt="QR-код: https://github.com/screemix/AutoOntic" loading="lazy">
+<span><strong>AutoOntic на GitHub</strong><span>github.com/screemix/AutoOntic</span></span>
+</a>
+</section></div>
+</section>
+<section class="view" id="view-dossiers">
+<div class="view-head corpus-heading">
+<div>
+
+<h2>Кейс применения Wikontic: проверка контрагентов</h2>
+</div>
+</div>
+<div aria-label="Работа с бизнес-досье" class="tabbar corpus-tabs" role="tablist">
+<button aria-controls="corpusDocuments" class="tab" data-mode="documents" id="corpusTab-documents" role="tab">Из
+          текста - в граф</button>
+<button aria-controls="corpusQuestions" class="tab" data-mode="questions" id="corpusTab-questions" role="tab">QA
+          по графу</button>
+<button aria-controls="corpusAll" class="tab" data-mode="corpus" id="corpusTab-corpus" role="tab">Итоговый
+          граф</button>
+</div>
+<div class="corpus-workspace" id="corpusWorkspace">
+<aside class="corpus-reading">
+<section aria-labelledby="corpusTab-documents" id="corpusDocuments" role="tabpanel">
+<label class="corpus-label" for="corpusDocumentSelect">Выберите досье контрагента</label>
+<select id="corpusDocumentSelect"></select>
+<h3 class="corpus-document-title" id="corpusDocumentTitle"></h3>
+<p class="panel-note" id="corpusDocumentCount"></p>
+<div class="corpus-document-text" id="corpusDocumentText"></div>
+<details class="corpus-facts">
+<summary>Извлечённые факты</summary>
+<div id="corpusDocumentFacts"></div>
+</details>
+</section>
+<section aria-labelledby="corpusTab-questions" hidden="" id="corpusQuestions" role="tabpanel">
+<label class="corpus-label" for="corpusQuestionSelect"></label>
+<select id="corpusQuestionSelect"></select>
+<h3 class="corpus-question-title" id="corpusQuestionTitle"></h3>
+<div class="qa-answer" id="corpusAnswer"></div>
+<h4>Связанные документы</h4>
+<div class="corpus-source-list" id="corpusQuestionSources"></div>
+</section>
+</aside>
+<section aria-label="Общий граф рабочей области" class="corpus-graph-panel">
+<div aria-labelledby="corpusTab-corpus" hidden="" id="corpusAll" role="tabpanel">
+<div class="corpus-toolbar">
+<div>
+<input aria-controls="corpusSearchResults" aria-label="Поиск сущности" autocomplete="off" id="corpusEntitySearch" placeholder="Имя, компания или адрес" type="text"/>
+</div>
+<button class="btn" id="corpusResetFilters" type="button">Сбросить фильтры</button>
+</div>
+<div aria-label="Результаты поиска" class="corpus-search-results" id="corpusSearchResults"></div>
+<p class="panel-note" id="corpusSearchStatus" role="status"></p>
+</div>
+<div class="corpus-graph-heading">
+<h3 id="corpusGraphTitle"></h3>
+</div>
+<p class="panel-note" id="corpusGraphContext"></p>
+<div aria-label="Типы сущностей" class="legend corpus-legend" id="corpusLegend"></div>
+<div class="corpus-graph-body" id="corpusGraphBody">
+<div class="graph-frame corpus-graph-frame">
+<div id="corpusGraphHosts"></div>
+</div>
+<aside aria-label="Выбранная сущность" class="corpus-inspector" hidden="" id="corpusInspector">
+<div class="corpus-inspector-heading">
+<h4 id="corpusNodeTitle"></h4><button aria-label="Закрыть сведения о сущности" class="btn" id="corpusCloseNode" type="button">×</button>
+</div>
+<p class="panel-note" id="corpusNodeType"></p>
+<button class="btn" id="corpusOpenInAll" type="button">Открыть во всём корпусе</button>
+<h4>Документы-источники</h4>
+<div class="corpus-source-list" id="corpusNodeSources"></div>
+<h4>Связи и факты</h4>
+<div id="corpusNodeFacts"></div>
+</aside>
+</div>
+</section>
+</div>
+</section>
+</main>
+<script src="assets/vendor/vis-network/vis-network.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/graph.js"></script>
+<script src="js/corpus-model.js"></script>
+<script src="js/corpus.js"></script>
+<script src="js/app.js"></script>
+<script src="js/presentation.js"></script>
+<script src="js/intro-headings.js"></script>
+</body>
+</html>

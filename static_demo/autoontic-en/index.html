@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How AutoOntic works</title>
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/walkthrough.css">
+<link rel="stylesheet" href="../css/autoontic.css">
+
+<link rel="stylesheet" href="../css/navigation.css">
+
+  <link rel="stylesheet" href="../css/presentation.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header class="topbar global-topbar">
+    <a class="brand global-brand" href="index.html">
+      <span class="brand-methods"><img class="brand-method-logo" src="../assets/header-autoontic-3b95cd07374f.png"
+        alt="AutoOntic" width="1184" height="202"></span>
+    </a>
+    <nav class="global-nav" aria-label="Demo navigation">
+      <a href="index.html" aria-current="page">How it works</a>
+      <a href="ontology.html">Explore examples</a>
+    </nav>
+  </header>
+<main class="walkthrough-page auto-page">
+  <div class="view-head">
+    <h1>From text to a domain ontology</h1>
+    <p class="view-sub">An ontology defines the concepts in a domain and how they can relate. Follow AutoOntic as it extracts facts from text, standardizes names and relationships, and organizes the result into a knowledge graph.</p>
+  </div>
+  <section class="walkthrough-player" aria-label="AutoOntic walkthrough">
+    <div class="explanation-controls" role="group" aria-label="Walkthrough controls">
+      <button class="btn" id="autoPrevious" type="button" aria-label="Previous stage" aria-controls="autoBoard" title="Previous stage">Previous</button>
+      <button class="btn" id="autoNext" type="button" aria-label="Next stage" aria-controls="autoBoard" title="Next stage">Next</button>
+    </div>
+
+    <div class="stage-heading" aria-live="polite" aria-atomic="true">
+      <h2 id="autoTitle"></h2>
+      <p id="autoDescription"></p>
+    </div>
+    <section class="walkthrough-panel auto-stage" aria-label="Current stage visualization">
+      <div class="auto-scroll"><div class="auto-board" id="autoBoard"></div></div>
+    </section>
+  </section>
+</main>
+<script src="../js/autoontic-data.js"></script>
+  <script src="english.js"></script>
+<script src="../js/autoontic.js"></script>
+<script src="../js/presentation.js"></script>
+</body>
+</html>
