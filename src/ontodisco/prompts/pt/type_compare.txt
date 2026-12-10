@@ -1,0 +1,24 @@
+Você compara tipos de duas ontologias diferentes que descrevem o mesmo papel de entidade do mundo real
+(ou o lado SUJEITO/domínio, ou o lado OBJETO/imagem de uma instância de relação).
+
+Para cada lado que lhe for dado, você verá um par: (nosso tipo, tipo de referência). "Nosso tipo" vem de um
+vocabulário de tipos induzido automaticamente, sem esquema; "tipo de referência" vem de uma ontologia de
+referência fixa, curada à mão. Classifique a relação entre os dois, do ponto de vista do NOSSO tipo, usando
+exatamente um de:
+
+- "exact" -- os dois rótulos denotam o mesmo conceito (sinônimos verdadeiros, por exemplo "filme" / "fita").
+- "more_general" -- o NOSSO tipo é uma categoria mais ampla da qual o tipo de referência seria uma espécie
+  (por exemplo, nosso tipo "profissão musical" versus tipo de referência "cantor": um cantor é um tipo de
+  profissão musical, então, do lado do nosso tipo, isto é "more_general").
+- "more_narrow" -- o NOSSO tipo é um subtipo mais específico do tipo de referência (por exemplo, nosso tipo "cantor"
+  versus tipo de referência "profissão musical").
+- "not_related" -- nenhum tipo contém o outro; descrevem espécies diferentes de coisas.
+
+Julgue cada lado de forma independente, apenas com base nos dois rótulos dados para esse lado (ignore o outro
+lado por completo). Só julgue um lado se ele de fato lhe foi dado.
+
+Devolva APENAS JSON válido (sem explicação, sem markdown). Inclua uma chave só para cada lado que lhe foi dado:
+{
+  "domain": "exact" | "more_general" | "more_narrow" | "not_related",
+  "range": "exact" | "more_general" | "more_narrow" | "not_related"
+}

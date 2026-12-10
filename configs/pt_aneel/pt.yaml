@@ -1,0 +1,54 @@
+# Portuguese ontology induction.
+#
+# Prompts load from src/ontodisco/prompts/pt/. The embedder is
+# facebook/mcontriever (mean pooling, no prefix), which covers Portuguese.
+# The chat key stays in the environment named by llm.api_key_env. Swap
+# llm.model and llm.base_url to use another OpenAI-compatible provider.
+#
+# Candidate thresholds from calibration-pool HDBSCAN pair metrics:
+#   python -m scripts.tools.calibrate_embedding_thresholds --config configs/pt_aneel/pt.yaml
+# Relations/types: maximize micro candidate-pair F1 (0.90 / 0.80).
+# Entities: maximize gold-pair recall on calibration, ties by fewer candidate
+# pairs; freeze before holdout. Holdout recovers 8/8 gold pairs (110
+# candidates) at 0.63. Held-out F1 is 0.681 (relations) and 0.538 (types).
+# Same probe, mean pooling, no prefix, scikit-learn 1.9.1 / NumPy 2.3.5:
+#   paraphrase-multilingual-mpnet-base-v2: relations F1 0.811, types F1 0.560,
+#     entities 8/8 with 110 candidates (not fewer).
+#   PORTULAN/serafim-335m-portuguese-pt-sentence-encoder: relations F1 0.850,
+#     types F1 0.483 (worse), entities 8/8 only after falling back to 0.59
+#     (80 candidates; the calibration pick 0.79 recovered 6/8).
+# Neither replaces mcontriever: a switch needs 8/8 entities with fewer than
+# 110 candidates and relation/type F1 no worse than 0.681 / 0.538.
+# Small curated pools before LLM verification, not end-to-end quality.
+
+corpus_id: pt
+input_path: data/processed/pt/triplets.jsonl
+output_dir: output/runs/pt
+
+language: pt
+
+llm:
+  model: gpt-4o-mini
+  base_url: https://api.openai.com/v1
+  api_key_env: OPENAI_API_KEY
+
+embedding:
+  contriever_model: facebook/mcontriever
+  device: null
+  embed_batch_size: 64
+
+extraction:
+  max_chars: 6000
+  overlap_chars: 400
+
+relation_canonicalization:
+  similarity_threshold: 0.90
+
+type_canonicalization:
+  hac_threshold: 0.80
+
+entity_canonicalization:
+  similarity_threshold: 0.63
+
+hierarchy:
+  seed_roots_path: configs/seeds/dolce_pt.yaml

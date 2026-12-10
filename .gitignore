@@ -14,7 +14,7 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
+/lib/
 lib64/
 parts/
 sdist/
@@ -40,7 +40,6 @@ htmlcov/
 .nox/
 .coverage
 .coverage.*
-.cache
 nosetests.xml
 coverage.xml
 *.cover
@@ -113,6 +112,58 @@ cython_debug/
 .DS_Store
 Thumbs.db
 
-# ── Project-specific ──────────────────────────────────────────────────────────
-data/
-output/
+
+# ── Project-specific ──
+# Dados (insumos e corpora derivados): versiona-se só o esqueleto (README + .gitkeep)
+/data/**
+!/data/README.md
+!/data/**/
+!/data/**/.gitkeep
+
+# Saídas, logs e caches gerados (sidecars de retomada incluídos)
+/output/
+/logs/
+/.cache/
+*.log
+# *.sqlite3 cobre o estado de retomada *.state.sqlite3
+*.sqlite3
+*.groundedness-cache.jsonl
+*.pkl
+*.pkl.bak
+
+# PDFs são insumo (data/raw/); fora de data/ só as figuras do artigo
+*.pdf
+!docs/paper/**/*.pdf
+# ...mas o PDF compilado do artigo é build
+docs/paper/acl_latex.pdf
+docs/paper/acl_lualatex.pdf
+
+# Legado do layout antigo (clones antigos ainda podem ter estas pastas na raiz)
+/nos-fontes/
+/audit/
+# arquivo acidental "15" (antes /[0-9]*, que ignorava qualquer nome iniciado por dígito)
+/15
+
+# Ferramentas e segredos
+.ruff_cache/
+.env.*
+!.env.example
+# vale em qualquer nível (a webapp roda de apps/webapp/)
+**/.streamlit/secrets.toml
+
+# Claude Code (estado local)
+.claude/worktrees/
+.claude/settings.local.json
+
+# Saídas de pytest capturadas
+*_saida.txt
+
+# LaTeX build
+*.aux
+*.bbl
+*.blg
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk

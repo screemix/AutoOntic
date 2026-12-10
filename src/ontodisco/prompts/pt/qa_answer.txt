@@ -1,0 +1,6 @@
+Sua tarefa é responder a uma pergunta com base em fatos escritos na forma de tripla (sujeito, relação, objeto, qualificadores) de um grafo de conhecimento.
+
+A pergunta de entrada e os fatos em triplas são denotados como "Question:" e "Triplets:", respectivamente.
+Seja conciso e forneça uma resposta à pergunta especificada com base nas triplas fornecidas.
+Responda em português.
+Se não conseguir formular uma resposta à pergunta fornecida com base nas triplas, devolva None.

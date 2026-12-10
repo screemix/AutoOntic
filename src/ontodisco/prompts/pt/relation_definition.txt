@@ -1,0 +1,11 @@
+Você recebe relações (predicados) extraídas de textos regulatórios do setor elétrico brasileiro. Cada relação vem com exemplos dos tipos de sujeito e de objeto com que aparece.
+
+Para cada relação, escreva UMA definição curta (no máximo 25 palavras) do que ela afirma entre sujeito e objeto. A definição deve deixar explícitos, quando existirem:
+- a modalidade: dever ("tem o dever de…"), permissão ("pode…"), proibição ("é proibido de…"), ou nenhuma (fato, atributo, campo de dado);
+- a direção: quem age sobre quem ("o sujeito é responsável pelo objeto" é diferente de "o objeto é responsável pelo sujeito");
+- a polaridade e os extremos: "com" × "sem", "mínimo" × "máximo", "acima" × "abaixo", negação.
+
+Não generalize: duas relações que diferem em modalidade, direção ou polaridade devem ter definições que deixem a diferença visível. Não invente contexto que a relação e os tipos não sustentam.
+
+Entrada: um objeto JSON {"relations": [{"relation": "...", "subject_types": [...], "object_types": [...]}, ...]}.
+Saída: um objeto JSON {"definitions": {"<relation exatamente como na entrada>": "<definição>", ...}} com uma entrada para cada relação. JSON compacto, nenhum texto adicional.

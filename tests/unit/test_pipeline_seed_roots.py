@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.ontodisco.pipeline import load_seed_roots
+from src.ontodisco.core.pipeline import load_seed_roots
 
 
 def test_loads_wrapped_seed_roots_key(tmp_path):

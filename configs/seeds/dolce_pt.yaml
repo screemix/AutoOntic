@@ -1,0 +1,283 @@
+# configs/seeds/dolce_pt.yaml
+#
+# Hierarquia semente DOLCE com rótulos e descrições em português, para
+# hierarchy.seed_roots_path em configs/pt_aneel/pt.yaml. A árvore espelha
+# configs/seeds/dolce.yaml. O encaixe com os tipos do corpus é por rótulo
+# normalizado, então a semente fica na mesma língua dos tipos extraídos.
+#
+# As quatro categorias básicas (Endurante, Perdurante, Qualidade, Abstrato)
+# são as únicas raízes. Tudo aninhado em `children` é um nó semente não-raiz,
+# ligado ao pai por uma HierarchyEdge confiável (is_seed), sem chamada ao LLM.
+#
+# Cada entrada traz `description`. Sem ela, um nó semente sintetizado chega
+# ao LLM só com o rótulo. As descrições condensam as definições do DOLCE
+# (Borgo et al. 2023, arXiv:2308.01597; Masolo et al. 2003, WonderWeb D18).
+
+seed_roots:
+  - label: Endurante
+    description: >-
+      Uma entidade que está integralmente presente em qualquer tempo em que
+      existe (não apenas parcialmente, por partes temporais) e persiste no
+      tempo mantendo a sua identidade, mesmo quando sofre mudança qualitativa.
+      Também chamada de continuante. Exemplos: uma pessoa, uma mesa, uma
+      quantidade de ouro, um buraco numa parede.
+    children:
+      - label: Endurante físico
+        description: >-
+          Um endurante com massa, estendido no espaço físico. Exemplos: uma
+          pessoa, um carro, uma quantidade de água, uma montanha.
+        children:
+          - label: Quantidade de matéria
+            description: >-
+              Um endurante físico sem unidade nem condições de identidade
+              próprias -- tem partes, mas não um limite natural que o distinga
+              como "uma coisa" (ao contrário de um objeto). Exemplos: uma massa
+              de areia, um pedaço de ouro, a água de um lago, o ar.
+          - label: Aspecto dependente
+            description: >-
+              Um endurante físico que depende de outro objeto físico como
+              hospedeiro e não pode existir nem ser concebido independentemente
+              dele. Não é uma qualidade: não é cor, peso nem forma, e sim uma
+              entidade que só existe no objeto que a hospeda. Exemplos: uma
+              saliência numa superfície, um buraco numa parede, uma borda, um
+              limite.
+          - label: Objeto físico
+            description: >-
+              Um endurante físico com unidade -- um todo autoconexo com
+              condições de identidade próprias, distinguível como "uma coisa"
+              em relação ao entorno. Exemplos: uma pessoa, um carro, uma pedra,
+              uma maçã.
+            children:
+              - label: Objeto físico agentivo
+                description: >-
+                  Um objeto físico com capacidades intencionais ou cognitivas
+                  -- pode perceber, acreditar ou agir com propósito.
+                  Exemplos: uma pessoa, um animal.
+              - label: Objeto físico não agentivo
+                description: >-
+                  Um objeto físico sem intencionalidade nem capacidades
+                  cognitivas. Exemplos: uma pedra, uma mesa, um rio, uma
+                  montanha.
+                children:
+                  - label: Artefato
+                    description: >-
+                      Um objeto físico não agentivo criado ou moldado
+                      intencionalmente por um agente para um propósito.
+                      Exemplos: uma cadeira, um martelo, um edifício, um livro
+                      (como cópia física).
+      - label: Endurante não físico
+        description: >-
+          Um endurante sem massa, não estendido no espaço físico.
+          Exemplos: a crença de uma pessoa, uma norma jurídica, um papel
+          social, um conceito, uma nação (como entidade social).
+        children:
+          - label: Objeto não físico
+            description: >-
+              Um endurante não físico com unidade -- uma entidade não física
+              autocontida, com condições de identidade próprias.
+              Exemplos: uma crença, um papel social, um estado mental, uma
+              instituição.
+            children:
+              - label: Objeto mental
+                description: >-
+                  Um objeto não físico que existe apenas na mente de um agente
+                  cognitivo e depende desse agente para existir.
+                  Exemplos: um pensamento privado, uma cena imaginada, uma
+                  crença sustentada por uma pessoa, uma memória.
+              - label: Objeto social
+                description: >-
+                  Um objeto não físico que existe em virtude de convenção ou
+                  acordo social e é reconhecido por uma comunidade de agentes,
+                  em vez de depender de uma única mente.
+                  Exemplos: o dinheiro, uma lei, uma língua, uma instituição,
+                  um contrato.
+                children:
+                  - label: Objeto social agentivo
+                    description: >-
+                      Um objeto social dotado de poder agentivo -- pode agir,
+                      ter obrigações ou ser parte em relações sociais.
+                      Exemplos: uma empresa, uma instituição habilitada a agir,
+                      um órgão de governo.
+                    children:
+                      - label: Agente social
+                        description: >-
+                          O aspecto socialmente constituído de um agente que
+                          desempenha papéis sociais e mantém relações e
+                          obrigações sociais, distinto do seu corpo físico.
+                          Exemplos: uma pessoa agindo como cidadã ou empregada,
+                          uma corporação tratada como pessoa jurídica.
+                      - label: Sociedade
+                        description: >-
+                          Um objeto social agentivo constituído por, e composto
+                          de, um coletivo persistente e reconhecido de agentes
+                          sociais. Exemplos: uma nação, um clube, uma
+                          associação profissional, uma comunidade.
+                  - label: Objeto social não agentivo
+                    description: >-
+                      Um objeto social sem poder agentivo independente -- não
+                      pode ele próprio agir, mas estrutura ou classifica o que
+                      os agentes fazem. Exemplos: uma norma, um contrato (como
+                      documento), um preço, o dinheiro como meio de troca.
+                    children:
+                      - label: Conceito
+                        description: >-
+                          Um objeto social não agentivo usado para classificar
+                          ou categorizar outras entidades, definido e sancionado
+                          por convenção social. Exemplos: o conceito
+                          "professor", o conceito "cliente", uma categoria
+                          jurídica, um táxon biológico tal como definido
+                          socialmente.
+                        children:
+                          - label: Papel
+                            description: >-
+                              Um conceito que classifica uma entidade como
+                              desempenhando uma parte particular em algum
+                              contexto, dependente tanto do portador quanto
+                              desse contexto -- a mesma entidade pode ter
+                              papéis diferentes em situações diferentes.
+                              Exemplos: "presidente", "cônjuge", "cliente",
+                              "empregado" (enquanto exercidos por uma pessoa
+                              específica).
+      - label: Somas arbitrárias
+        description: >-
+          Um endurante formado como soma mereológica puramente formal de
+          outros endurantes, sem unidade natural nem condição de identidade
+          que una as partes (ao contrário de um Objeto físico). Exemplos: a
+          soma de "o meu sapato esquerdo e a Torre Eiffel", uma coleção
+          arbitrária de coisas não relacionadas tratada como uma só para um
+          propósito puramente lógico.
+  - label: Perdurante
+    description: >-
+      Uma entidade que acontece ou se desenrola no tempo e nunca está
+      integralmente presente num único instante -- só as suas partes temporais
+      estão presentes num dado momento. Também chamada de ocorrente.
+      Exemplos: uma corrida, uma conversa, uma guerra, um processo de erosão,
+      uma reunião.
+    children:
+      - label: Evento
+        description: >-
+          Um perdurante com um ponto natural de culminação ou conclusão
+          inscrito na sua própria natureza (um perdurante télico). Exemplos:
+          uma festa de aniversário, uma corrida, a assinatura de um contrato,
+          uma partida de futebol.
+        children:
+          - label: Realização
+            description: >-
+              Um evento cujo término é determinado pelo alcance de uma meta ou
+              resultado inerente, e que tem estrutura interna e duração até
+              esse ponto. Exemplos: "construir uma casa", "escrever um livro",
+              "correr uma maratona" (termina ao se completar).
+          - label: Evento instantâneo
+            description: >-
+              Um evento que ocorre instantaneamente ou quase instantaneamente,
+              marcando uma transição pontual sem duração interna significativa.
+              Exemplos: "alcançar o cume", "vencer a corrida", "o sinal abrir".
+      - label: Estativo
+        description: >-
+          Uma condição ou atividade sem ponto natural de término. É um
+          perdurante atélico, também chamado de estativo: pode ser dividido
+          arbitrariamente no tempo e cada parte continua sendo uma instância
+          do mesmo tipo. Exemplos: "estar sentado", "estar doente", "chover",
+          "trabalhar".
+        children:
+          - label: Estado
+            description: >-
+              Um estativo homogêneo que se mantém sem mudança interna inerente
+              -- uma condição estática, não uma atividade em curso. Exemplos:
+              "ser alto", "permanecer sentado", "amar alguém", "possuir uma
+              casa".
+          - label: Processo
+            description: >-
+              Um estativo que envolve mudança ou atividade interna contínua,
+              mas sem um ponto definido de conclusão próprio. Exemplos:
+              "chover", "correr" (como atividade em curso, não a corrida em
+              si), "envelhecer", "erodir".
+  - label: Qualidade
+    description: >-
+      Um particular que inere diretamente a (é um aspecto básico de) um
+      endurante ou um perdurante -- o "gancho" pelo qual uma entidade pode ser
+      percebida, medida ou comparada numa dimensão. Cada qualidade pertence a
+      exatamente uma entidade. Exemplos: a cor de uma maçã, o peso de uma
+      pedra, a duração de uma reunião, a forma de uma mesa.
+    children:
+      - label: Qualidade temporal
+        description: >-
+          Uma qualidade que inere a um perdurante e diz respeito à sua posição
+          ou extensão no tempo. Exemplos: a duração de uma reunião, o horário
+          de início de uma corrida, a frequência de um evento recorrente.
+        children:
+          - label: Localização temporal
+            description: >-
+              Uma qualidade temporal que expressa QUANDO algo ocorre -- a sua
+              posição na linha do tempo. Exemplos: "ocorrer em 1990", "começar
+              às 15h", "acontecer na terça passada".
+      - label: Qualidade física
+        description: >-
+          Uma qualidade que inere a um endurante físico. Exemplos: a cor de um
+          carro, o peso de uma pedra, a forma de uma mesa, a temperatura da
+          água.
+        children:
+          - label: Localização espacial
+            description: >-
+              Uma qualidade física que expressa a posição de um objeto no
+              espaço. Exemplos: "estar em Roma", "localizado sobre a mesa",
+              "5 metros ao norte da porta".
+      - label: Qualidade abstrata
+        description: >-
+          Uma qualidade que inere a uma entidade abstrata, e não a uma
+          entidade física ou temporal. Exemplos: o valor de um número, o valor
+          de verdade de uma proposição, a cardinalidade de um conjunto.
+  - label: Abstrato
+    description: >-
+      Um particular sem qualidades espaciais ou temporais, e que não é ele
+      próprio uma qualidade. Exemplos: um conjunto, um fato, um número, uma
+      região (um espaço de valores usado para medir qualidades), uma
+      proposição.
+    children:
+      - label: Conjunto
+        description: >-
+          Uma coleção matemática ou abstrata de entidades, definida por
+          pertinência e não por composição física ou mereológica.
+          Exemplos: "o conjunto dos números primos", "o conjunto dos estudantes
+          matriculados neste ano".
+      - label: Fato
+        description: >-
+          Uma entidade abstrata que representa um estado de coisas ou uma
+          proposição tomada como verdadeira. Exemplos: "o fato de Roma ser a
+          capital da Itália", "o fato de a água ferver a 100°C ao nível do mar".
+      - label: Região
+        description: >-
+          Uma entidade abstrata usada como espaço de valores ou de parâmetros
+          no qual uma qualidade se "localiza" quando é medida ou comparada a
+          outra qualidade do mesmo tipo. Exemplos: um ponto num espaço de cor,
+          uma posição numa linha do tempo, um valor de peso numa escala.
+        children:
+          - label: Região temporal
+            description: >-
+              Uma região no espaço das localizações temporais possíveis -- de
+              onde se tira o valor de uma qualidade temporal. Exemplos: "o ano
+              de 1990", "o intervalo das 15h às 17h".
+            children:
+              - label: Intervalo de tempo
+                description: >-
+                  Uma região temporal com uma extensão ou duração definida, e
+                  não um único instante. Exemplos: "o século XX", "um período
+                  de duas horas", "o verão de 1969".
+          - label: Região física
+            description: >-
+              Uma região no espaço dos valores possíveis de qualidades físicas
+              (não necessariamente espacial -- também espaços de valor de peso,
+              de cor, etc.). Exemplos: uma faixa numa escala de peso, uma
+              região num espaço de cor.
+            children:
+              - label: Região espacial
+                description: >-
+                  Uma região física especificamente no espaço das localizações
+                  espaciais possíveis. Exemplos: "a região dentro de um
+                  edifício", "um ponto no espaço 3D", "a área ao norte do rio".
+          - label: Região abstrata
+            description: >-
+              Uma região no espaço dos valores possíveis de qualidades
+              abstratas. Exemplos: o espaço dos valores de verdade
+              (verdadeiro/falso), uma faixa de cardinalidades, uma escala de
+              valores numéricos.

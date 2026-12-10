@@ -1,0 +1,105 @@
+{
+  "baseline_thresholds": {"relations": 0.771, "types": 0.771, "entities": 0.590},
+  "calibration": {
+    "relations": {
+      "relation vocabulary": {
+        "located-in": ["localizado em", "situado em", "fica em"],
+        "birth-date": ["data de nascimento", "data de nascença"],
+        "birth-place": ["local de nascimento", "lugar de nascimento"],
+        "death-date": ["data de falecimento", "data da morte"],
+        "death-place": ["local de falecimento"],
+        "won-award": ["prêmio recebido", "recebeu o prêmio"],
+        "nominated-for": ["indicado ao prêmio"],
+        "founder": ["teve como fundador", "fundado por", "fundou a organização"],
+        "foundation-date": ["data de fundação"],
+        "residence": ["reside em", "mora em"],
+        "worked-in": ["trabalha em"]
+      }
+    },
+    "types": {
+      "type vocabulary": {
+        "human": ["pessoa", "ser humano"],
+        "writer": ["escritor", "escritora"],
+        "poet": ["poeta"],
+        "library": ["biblioteca", "bibliotecas"],
+        "public-library": ["biblioteca pública"],
+        "film": ["filme", "obra cinematográfica"],
+        "documentary": ["documentário"],
+        "car": ["automóvel", "carro"],
+        "race-car": ["carro de corrida"],
+        "mountain-range": ["cordilheira", "cadeia de montanhas"],
+        "mountain": ["montanha"]
+      }
+    },
+    "entities": {
+      "cientistas (same type)": {
+        "marie-curie": [["Marie Curie", "cientista"], ["Maria Skłodowska-Curie", "cientista"], ["Marie Skłodowska Curie", "cientista"]],
+        "pierre-curie": [["Pierre Curie", "cientista"]],
+        "irene-curie": [["Irène Joliot-Curie", "cientista"]],
+        "cesar-lattes": [["César Lattes", "cientista"], ["Cesare Mansueto Giulio Lattes", "cientista"]],
+        "oswaldo-cruz": [["Oswaldo Cruz", "cientista"], ["Oswaldo Gonçalves Cruz", "cientista"]],
+        "carlos-chagas": [["Carlos Chagas", "cientista"]],
+        "chagas-filho": [["Carlos Chagas Filho", "cientista"]]
+      },
+      "instituições culturais (sibling types)": {
+        "bn-brasil": [["Biblioteca Nacional do Brasil", "biblioteca"], ["BN do Brasil", "biblioteca"]],
+        "bn-portugal": [["Biblioteca Nacional de Portugal", "biblioteca"], ["BNP", "biblioteca"]],
+        "masp": [["Museu de Arte de São Paulo", "museu"], ["MASP", "centro cultural"]],
+        "mam-sp": [["Museu de Arte Moderna de São Paulo", "museu"], ["MAM de São Paulo", "centro cultural"]],
+        "mam-rio": [["Museu de Arte Moderna do Rio de Janeiro", "centro cultural"]],
+        "museu-nacional": [["Museu Nacional do Rio de Janeiro", "museu"]]
+      }
+    }
+  },
+  "holdout": {
+    "relations": {
+      "relation vocabulary": {
+        "capital-of": ["é capital de", "serve de capital de", "tem como capital", "possui a capital"],
+        "publication-date": ["data de publicação", "publicado na data"],
+        "publication-place": ["local de publicação", "lugar de publicação"],
+        "director-of": ["dirigiu o filme", "foi diretor de", "foi dirigido por", "teve direção de"],
+        "screenplay-by": ["teve roteiro de"],
+        "spouse": ["casado com", "cônjuge de"],
+        "parent": ["teve como genitor", "foi genitor de"],
+        "flows-into": ["deságua em", "tem foz em"],
+        "river-source": ["tem nascente em"]
+      }
+    },
+    "types": {
+      "type vocabulary": {
+        "university": ["universidade", "universidades"],
+        "public-university": ["universidade pública"],
+        "musician": ["músico", "musicista"],
+        "violinist": ["violinista"],
+        "city": ["cidade", "urbe"],
+        "capital-city": ["capital nacional"],
+        "river": ["rio", "rios"],
+        "tributary": ["rio afluente"],
+        "bicycle": ["bicicleta", "bici"],
+        "motorcycle": ["motocicleta", "moto"],
+        "currency": ["moeda nacional", "divisa nacional"],
+        "coin": ["moeda metálica"]
+      }
+    },
+    "entities": {
+      "autores (same type)": {
+        "machado": [["Machado de Assis", "escritor"], ["Joaquim Maria Machado de Assis", "escritor"]],
+        "mario": [["Mário de Andrade", "escritor"], ["Mário Raul de Morais Andrade", "escritor"]],
+        "oswald": [["Oswald de Andrade", "escritor"], ["José Oswald de Sousa Andrade", "escritor"]],
+        "drummond": [["Carlos Drummond de Andrade", "escritor"]],
+        "eça": [["Eça de Queirós", "escritor"], ["Eça de Queiroz", "escritor"]],
+        "rachel": [["Rachel de Queiroz", "escritor"]],
+        "graciliano": [["Graciliano Ramos", "escritor"]]
+      },
+      "instituições de ensino (sibling types)": {
+        "usp": [["Universidade de São Paulo", "universidade"], ["USP", "instituição de pesquisa"]],
+        "unesp": [["Universidade Estadual Paulista", "instituição de pesquisa"], ["Unesp", "instituição de pesquisa"]],
+        "unifesp": [["Universidade Federal de São Paulo", "universidade"], ["Unifesp", "instituição de pesquisa"]],
+        "coimbra": [["Universidade de Coimbra", "universidade"], ["U. de Coimbra", "universidade"]],
+        "porto": [["Universidade do Porto", "universidade"]],
+        "lisboa": [["Universidade de Lisboa", "universidade"]],
+        "nova": [["Universidade Nova de Lisboa", "universidade"]]
+      }
+    }
+  }
+}

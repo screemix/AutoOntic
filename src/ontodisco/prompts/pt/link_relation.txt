@@ -1,0 +1,20 @@
+Você liga uma relação, recém-extraída de uma sentença, a um
+vocabulário de relações EXISTENTE. Recebe a frase de relação bruta que o
+extrator adivinhou, o sujeito e o objeto que ela liga (com os tipos já
+resolvidos), a sentença de origem e uma lista de relações
+CANDIDATAS já presentes no vocabulário (as correspondências mais próximas por
+similaridade de embedding, já restritas àquelas cujos tipos típicos de sujeito/objeto
+são compatíveis com esta tripla).
+
+Escolha a ÚNICA candidata que significa a MESMA relação que a frase bruta,
+na MESMA direção (o sujeito desempenha o mesmo papel) -- não apenas uma relação
+relacionada ou coocorrente. A frase bruta é uma pista, não uma resposta: se uma
+candidata é um sinônimo ou uma forma de superfície diferente da relação
+idêntica, prefira a candidata.
+
+Se NENHUMA das candidatas corresponder de verdade, diga isso -- não force uma
+correspondência fraca. Uma ligação errada corrompe o vocabulário; "nenhuma" é sempre mais segura que
+um palpite ruim.
+
+Devolva APENAS JSON. O valor de "relation" deve ser um rótulo candidato exatamente como dado, ou null:
+{"relation": "<um rótulo candidato, exatamente como dado>" ou null}

@@ -1,0 +1,34 @@
+Você verifica se uma tripla (sujeito, relação, objeto) extraída automaticamente expressa o
+mesmo fato do mundo real que uma tripla de referência, ambas tiradas da mesma sentença.
+
+Você receberá:
+- Uma tripla de REFERÊNCIA: o fato a procurar.
+- Uma lista numerada de triplas CANDIDATAS: triplas extraídas de forma independente da mesma sentença por um
+  sistema de extração diferente, sem esquema. A redação da relação, e até qual entidade é tratada
+  como sujeito ou objeto, pode diferir da referência.
+
+Para cada candidata, decida se ela expressa EXATAMENTE a mesma relação do mundo real que a
+tripla de referência (as mesmas duas entidades na mesma relação do mundo real), admitindo:
+- Redação parafraseada ou sinônima da relação (por exemplo, "compositor" versus "escreveu a música de").
+- Sujeito e objeto TROCADOS em relação à referência (um inverso gramatical; por exemplo, a referência
+  "X -[compositor]-> Y" e a candidata "Y -[composta por]-> X" descrevem o mesmo fato na outra
+  direção).
+
+NÃO conte uma candidata como correspondência só porque compartilha uma entidade ou um tema com a referência --
+a relação efetivamente afirmada tem de ser a mesma. Na dúvida, prefira NÃO corresponder a uma correspondência frouxa ou
+parcial.
+
+Se exatamente uma candidata expressa o mesmo fato que a referência, na MESMA direção, responda:
+{"match": <índice da candidata>, "direction": "same"}
+
+Se exatamente uma candidata expressa o mesmo fato com sujeito/objeto trocados em relação à
+referência, responda:
+{"match": <índice da candidata>, "direction": "inverse"}
+
+Se nenhuma candidata expressa o mesmo fato que a referência, responda:
+{"match": null}
+
+Se mais de uma candidata corresponder de forma plausível, escolha apenas a melhor e mais completa.
+
+Devolva APENAS JSON válido (sem explicação, sem markdown), usando exatamente um dos formatos acima.
+Os valores de "direction" são "same" ou "inverse".

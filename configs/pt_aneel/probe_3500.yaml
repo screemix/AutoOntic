@@ -1,0 +1,69 @@
+# Portuguese ontology induction over ANEEL regulation (PRODIST, RENs).
+#
+# Same as configs/pt_aneel/pt.yaml except the seed (configs/seeds/aneel_pt.yaml, a
+# domain extension of the Portuguese DOLCE seed) and the corpus paths.
+# Build the corpus with src/ontodisco/corpus/pdf_to_corpus.py, then extract triplets.
+# Candidate thresholds from calibration-pool HDBSCAN pair metrics:
+#   python -m scripts.tools.calibrate_embedding_thresholds --config configs/pt_aneel/pt.yaml
+# Relations/types: maximize micro candidate-pair F1 (0.90 / 0.80).
+# Entities: maximize gold-pair recall on calibration, ties by fewer candidate
+# pairs; freeze before holdout. Holdout recovers 8/8 gold pairs (110
+# candidates) at 0.63. Held-out F1 is 0.681 (relations) and 0.538 (types).
+# Same probe, mean pooling, no prefix, scikit-learn 1.9.1 / NumPy 2.3.5:
+#   paraphrase-multilingual-mpnet-base-v2: relations F1 0.811, types F1 0.560,
+#     entities 8/8 with 110 candidates (not fewer).
+#   PORTULAN/serafim-335m-portuguese-pt-sentence-encoder: relations F1 0.850,
+#     types F1 0.483 (worse), entities 8/8 only after falling back to 0.59
+#     (80 candidates; the calibration pick 0.79 recovered 6/8).
+# Neither replaces mcontriever: a switch needs 8/8 entities with fewer than
+# 110 candidates and relation/type F1 no worse than 0.681 / 0.538.
+# Small curated pools before LLM verification, not end-to-end quality.
+#
+# ANEEL-domain probe (tests/fixtures/pt_aneel_embedding_probe.json: acronym
+# <-> expansion, inverse relations, hard negatives like TUSD/TUST, DEC/FEC):
+#   python -m scripts.tools.calibrate_embedding_thresholds --config configs/pt_aneel/pt_aneel.yaml \
+#     --probe tests/fixtures/pt_aneel_embedding_probe.json --model <ids...>
+# Holdout F1 relations / types, entities gold pairs (candidates):
+#   mcontriever           0.080 / 0.092, 9/10 (111) at 0.55
+#   BAAI/bge-m3           0.182 / 0.231, 7/10 (69)  fallback 0.59
+#   multilingual-e5-l-ins 0.100 / 0.286, 10/10 (121) fallback 0.59
+#   Qwen3-Embedding-0.6B  0.170 / 0.170, 10/10 (121) fallback 0.59
+# Every encoder is weak on this vocabulary; mcontriever is the weakest on
+# relations/types, but no model wins all three tracks, so it is kept.
+# Thresholds below are still the pt.yaml calibration, not the ANEEL picks.
+
+corpus_id: pt_aneel
+input_path: data/processed/probe_3500/triplets.jsonl
+output_dir: output/runs/probe_3500
+
+language: pt
+
+llm:
+  provider: claude_cli # Claude CLI (`claude -p`): uses the `claude login` account, no API key
+  model: claude-haiku-5-5 # cheaper: claude-sonnet-5-5 or claude-haiku-5-5
+  # cli_path: C:\path\to\claude.exe # optional if `claude` is on PATH or CLAUDE_CODE_EXECPATH is set
+
+embedding:
+  contriever_model: facebook/mcontriever
+  device: null
+  embed_batch_size: 64
+
+extraction:
+  max_chars: 3500
+  overlap_chars: 600
+  max_parallel_workers: 6 # windows in flight; lower if the provider throttles
+
+relation_canonicalization:
+  similarity_threshold: 0.90
+  min_round_reduction: 0.01
+
+type_canonicalization:
+  hac_threshold: 0.80
+  min_round_reduction: 0.01
+
+entity_canonicalization:
+  similarity_threshold: 0.63
+  min_round_reduction: 0.01
+
+hierarchy:
+  seed_roots_path: configs/seeds/aneel_pt.yaml

@@ -1,28 +1,23 @@
 """
-Tests for scripts/webapp/lib/sandbox.py -- the pure-Python diff/reparent
+Tests for apps/webapp/lib/sandbox.py -- the pure-Python diff/reparent
 logic behind the Reparent Lab demo page. No Streamlit, no real LLM/embedder
 calls; mirrors tests/unit/test_entity_dedup.py's synthetic-hierarchy fixture
 style.
 """
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-
 import pickle
 
-from scripts.webapp.lib.data import RunBundle
-from scripts.webapp.lib.sandbox import (
+from apps.webapp.lib.data import RunBundle
+from apps.webapp.lib.sandbox import (
     affected_type_ids, demo_delete_subtree, demo_reparent, diff_affected_constraints,
     diff_delete_impact, diff_merge_candidates, save_sandbox_as_run,
 )
-from src.ontodisco.constraints import ConstraintConfig, ConstraintStrength, RelationConstraint
-from src.ontodisco.entity_dedup import CanonicalEntity, EntityDeduplicationResult
-from src.ontodisco.hierarchy_induction import HierarchyEdge, HierarchyInductionResult, TypeHierarchy
-from src.ontodisco.relation_dedup import CanonicalRelation, RelationDeduplicationResult
-from src.ontodisco.type_dedup import CanonicalType, TypeDeduplicationResult
+from src.ontodisco.hierarchy.constraints import ConstraintConfig, ConstraintStrength, RelationConstraint
+from src.ontodisco.dedup.entity_dedup import CanonicalEntity, EntityDeduplicationResult
+from src.ontodisco.hierarchy.hierarchy_induction import HierarchyEdge, HierarchyInductionResult, TypeHierarchy
+from src.ontodisco.dedup.relation_dedup import CanonicalRelation, RelationDeduplicationResult
+from src.ontodisco.dedup.type_dedup import CanonicalType, TypeDeduplicationResult
 
 
 def _edge(child, parent):

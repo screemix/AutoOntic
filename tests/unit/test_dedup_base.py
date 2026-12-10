@@ -12,7 +12,7 @@ import time
 
 import numpy as np
 
-from src.ontodisco.utils.dedup_base import (
+from src.ontodisco.dedup.dedup_base import (
     deduplicate_with_rounds,
     verify_clusters_with_llm,
 )
@@ -390,12 +390,48 @@ def test_round_based_convergence_stops_without_extra_llm_calls_once_stable():
 # loaded, whether the "paraphrase: " prefix is applied, CLS vs. mean pooling),
 # not anything about the real Contriever or FRIDA weights.
 
+def test_identical_cluster_reuses_cached_verdict_without_new_llm_call():
+    verifier = _SlowLLMVerifier({})
+    clusters = {0: ["a", "b"], 1: ["c", "d"]}
+    first = verify_clusters_with_llm(clusters, verifier, verbose=False)
+    assert len(verifier.calls) == 2
+    second = verify_clusters_with_llm({0: ["b", "a"], 1: ["c", "e"]}, verifier, verbose=False)
+    assert len(verifier.calls) == 3  # only {c, e} is new
+    assert sorted(second[0][1]) == ["a", "b"] and first[0][1] == ["a", "b"]
+
+
+def test_failed_verdict_is_not_cached():
+    class _FlakyVerifier:
+        def __init__(self):
+            self.calls = 0
+
+        def verify_cluster_with_llm(self, members, surface_form_type="entity_type", member_context=None):
+            self.calls += 1
+            if self.calls == 1:
+                return []  # unparseable reply
+            return [{"canonical_label": members[0], "members": list(members)}]
+
+    verifier = _FlakyVerifier()
+    verify_clusters_with_llm({0: ["a", "b"]}, verifier, verbose=False)
+    second = verify_clusters_with_llm({0: ["a", "b"]}, verifier, verbose=False)
+    assert verifier.calls == 2
+    assert sorted(second[0][1]) == ["a", "b"]
+
+
+def test_verdict_cache_can_be_disabled():
+    verifier = _SlowLLMVerifier({})
+    verify_clusters_with_llm({0: ["a", "b"]}, verifier, verbose=False)
+    verify_clusters_with_llm({0: ["a", "b"]}, verifier, verbose=False, use_verdict_cache=False)
+    assert len(verifier.calls) == 2
+
+
 from collections import namedtuple
+import pytest
 from unittest.mock import patch
 
 import torch
 
-from src.ontodisco.utils.dedup_base import ContrieverEmbedder
+from src.ontodisco.dedup.dedup_base import ContrieverEmbedder
 
 _FakeModelOutput = namedtuple("_FakeModelOutput", ["last_hidden_state"])
 
@@ -450,9 +486,9 @@ class _FakeHFModel:
 
 
 def _patched_embedder(model_name):
-    with patch("src.ontodisco.utils.dedup_base.AutoTokenizer", _FakeTokenizer), \
-         patch("src.ontodisco.utils.dedup_base.AutoModel", _FakeHFModel), \
-         patch("src.ontodisco.utils.dedup_base.T5EncoderModel", _FakeHFModel):
+    with patch("src.ontodisco.dedup.dedup_base.AutoTokenizer", _FakeTokenizer), \
+         patch("src.ontodisco.dedup.dedup_base.AutoModel", _FakeHFModel), \
+         patch("src.ontodisco.dedup.dedup_base.T5EncoderModel", _FakeHFModel):
         return ContrieverEmbedder(model_name=model_name, device="cpu")
 
 
@@ -490,3 +526,292 @@ def test_contriever_backend_does_not_prefix_and_uses_mean_pooling():
         p=2, dim=1,
     ).numpy()
     np.testing.assert_allclose(vectors[0], expected_mean[0], atol=1e-6)
+
+
+from src.ontodisco.dedup.dedup_base import resolve_embedding_spec
+
+
+def test_resolve_embedding_spec_known_families():
+    assert resolve_embedding_spec("facebook/mcontriever") == ("mean", "")
+    assert resolve_embedding_spec("BAAI/bge-m3") == ("cls", "")
+    assert resolve_embedding_spec("intfloat/multilingual-e5-large") == ("mean", "query: ")
+    pooling, prefix = resolve_embedding_spec("Qwen/Qwen3-Embedding-0.6B")
+    assert pooling == "last_token" and prefix.startswith("Instruct: ")
+
+
+def test_resolve_embedding_spec_overrides_and_validation():
+    assert resolve_embedding_spec("BAAI/bge-m3", pooling="mean", prefix="x: ") == ("mean", "x: ")
+    assert resolve_embedding_spec("intfloat/multilingual-e5-large", prefix="") == ("mean", "")
+    with pytest.raises(ValueError):
+        resolve_embedding_spec("facebook/mcontriever", pooling="max")
+
+
+def test_cls_override_and_prefix_reach_tokenizer():
+    with patch("src.ontodisco.dedup.dedup_base.AutoTokenizer", _FakeTokenizer), \
+         patch("src.ontodisco.dedup.dedup_base.AutoModel", _FakeHFModel):
+        embedder = ContrieverEmbedder("BAAI/bge-m3", device="cpu", prefix="p: ")
+    vectors = embedder.embed(["a"])
+    assert embedder.tokenizer.calls == [["p: a"]]
+    expected = torch.nn.functional.normalize(torch.tensor([[0.0, 1.0, 2.0, 3.0]]), p=2, dim=1).numpy()
+    np.testing.assert_allclose(vectors[0], expected[0], atol=1e-6)
+
+
+def test_last_token_pool_handles_right_and_left_padding():
+    hidden = torch.arange(2 * 3 * 2, dtype=torch.float32).reshape(2, 3, 2)
+    right = torch.tensor([[1, 1, 0], [1, 1, 1]])
+    out = ContrieverEmbedder._last_token_pool(hidden, right)
+    assert torch.equal(out[0], hidden[0, 1]) and torch.equal(out[1], hidden[1, 2])
+    left = torch.tensor([[0, 1, 1], [1, 1, 1]])
+    out = ContrieverEmbedder._last_token_pool(hidden, left)
+    assert torch.equal(out, hidden[:, -1])
+
+
+def test_min_round_reduction_stops_low_yield_rounds():
+    """Round 1 merges 1 of 3 labels (33%); with a 50% floor round 2 never
+    runs, so the 'ab'+'c' merge that only round 2 finds is skipped."""
+    llm = _ScriptedLLMVerifier(decisions={
+        frozenset({"a", "b"}): [{"canonical_label": "ab", "members": ["a", "b"]}],
+        frozenset({"ab", "c"}): [{"canonical_label": "abc", "members": ["ab", "c"]}],
+    })
+    result = deduplicate_with_rounds(
+        all_labels=["a", "b", "c"], embedder=_FakeEmbedder(), llm_verifier=llm,
+        hac_threshold=0.9, id_prefix="item", max_rounds=5, min_round_reduction=0.5,
+    )
+    assert result.num_canonical == 2
+    assert len(llm.calls) == 1
+
+
+def test_sparse_clustering_matches_dense_on_separated_groups():
+    import numpy as np
+    from src.ontodisco.dedup.dedup_base import cluster_hdbscan
+
+    rng = np.random.default_rng(0)
+    centers = np.eye(8, dtype=np.float32)
+    x = np.repeat(centers, 5, axis=0) + rng.normal(0, 0.01, (40, 8)).astype(np.float32)
+    x /= np.linalg.norm(x, axis=1, keepdims=True)
+
+    def partition(labels):
+        return sorted(sorted(np.flatnonzero(labels == c).tolist()) for c in set(labels.tolist()))
+
+    dense = cluster_hdbscan(x, threshold=0.9)
+    sparse = cluster_hdbscan(x, threshold=0.9, dense_limit=0, sparse_k=4)
+    assert partition(sparse) == partition(dense) == [list(range(i, i + 5)) for i in range(0, 40, 5)]
+
+
+def test_sparse_clustering_scales_without_dense_matrix():
+    import numpy as np
+    from src.ontodisco.dedup.dedup_base import cluster_hdbscan
+
+    rng = np.random.default_rng(1)
+    x = rng.normal(size=(20000, 8)).astype(np.float32)   # dense float64 would need 3.2 GB
+    labels = cluster_hdbscan(x, threshold=0.999)
+    assert labels.shape == (20000,)
+
+
+def test_groups_key_blocks_same_key_pairs_dense_and_sparse():
+    import numpy as np
+    from src.ontodisco.dedup.dedup_base import cluster_hdbscan
+
+    x = np.array([[1, 0], [0.999, 0.04], [0.998, 0.06], [0, 1]], dtype=np.float32)
+    x /= np.linalg.norm(x, axis=1, keepdims=True)
+    keys = ["a", "a", "b", "c"]
+    for kw in ({}, {"dense_limit": 0, "sparse_k": 3}):
+        labels = cluster_hdbscan(x, threshold=0.9, groups_key=keys, **kw)
+        assert labels[0] == labels[2] and labels[1] == labels[2]   # joined only through the "b" point
+        assert labels[3] != labels[0]
+        alone = cluster_hdbscan(x[:2], threshold=0.9, groups_key=keys[:2], **kw)
+        assert alone[0] != alone[1]                                 # same key, no other route
+
+
+def test_llm_gate_bounds_concurrency_and_checkpoint_fires():
+    import threading
+    import time
+    from src.ontodisco.dedup import dedup_base as db
+
+    active, peak, lock = [0], [0], threading.Lock()
+
+    class Verifier:
+        def verify_cluster_with_llm(self, members, surface_form_type="entity", member_context=None):
+            with lock:
+                active[0] += 1
+                peak[0] = max(peak[0], active[0])
+            time.sleep(0.02)
+            with lock:
+                active[0] -= 1
+            return [{"canonical_label": members[0], "members": list(members)}]
+
+    saves = []
+    db.configure_verify_hooks(max_concurrent_calls=2, checkpoint=lambda: saves.append(1), every=3)
+    try:
+        clusters = {i: [f"a{i}", f"b{i}"] for i in range(9)}
+        db.verify_clusters_with_llm(clusters, Verifier(), surface_form_type="entity",
+                                    max_workers=8, verbose=False)
+    finally:
+        db.configure_verify_hooks()
+    assert peak[0] <= 2 and len(saves) == 3
+
+
+def test_bound_verdict_cache_is_reused_by_a_new_verifier_binding():
+    from src.ontodisco.dedup import dedup_base as db
+
+    class Verifier:
+        def __init__(self):
+            self.calls = 0
+
+        def verify_cluster_with_llm(self, members, surface_form_type="entity", member_context=None):
+            self.calls += 1
+            return [{"canonical_label": members[0], "members": list(members)}]
+
+    store = {}
+    first = Verifier()
+    db.bind_verdict_cache(first, store)
+    db.verify_clusters_with_llm({0: ["x", "y"]}, first, surface_form_type="entity", verbose=False)
+    assert first.calls == 1 and store
+    second = Verifier()                       # "after a restart": new process, same pickled store
+    db.bind_verdict_cache(second, dict(store))
+    db.verify_clusters_with_llm({0: ["x", "y"]}, second, surface_form_type="entity", verbose=False)
+    assert second.calls == 0
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  Sub-batches by embedding neighbourhood, probe pairs (laudo pt_aneel_rag, item 7)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def test_oversized_cluster_sub_batches_follow_embedding_neighbourhood():
+    """Alphabetically "ato normativo" and "norma" fall in different
+    sub-batches; with embeddings they must share one."""
+    members = ["ato normativo", "barra", "campo", "norma"]
+    emb = {
+        "ato normativo": np.array([1.0, 0.0]), "norma": np.array([0.99, 0.05]),
+        "barra": np.array([0.0, 1.0]), "campo": np.array([0.05, 0.99]),
+    }
+    llm = _NoMergeLLMVerifier()
+    verify_clusters_with_llm({0: members}, llm, verbose=False, max_cluster_size=2, member_embeddings=emb)
+    batches = [sorted(c) for c in llm.calls if len(c) == 2 and set(c) <= set(members)]
+    assert ["ato normativo", "norma"] in batches, llm.calls
+
+    alpha = _NoMergeLLMVerifier()
+    verify_clusters_with_llm({0: members}, alpha, verbose=False, max_cluster_size=2)
+    assert ["ato normativo", "barra"] in [sorted(c) for c in alpha.calls], "no embeddings -> alphabetical"
+
+
+def test_probe_pairs_log_cosine_cluster_and_verdict(caplog):
+    llm = _ScriptedLLMVerifier(decisions={
+        frozenset({"a", "b"}): [{"canonical_label": "a", "members": ["a"]}, {"canonical_label": "b", "members": ["b"]}],
+    })
+    with caplog.at_level("INFO"):
+        deduplicate_with_rounds(
+            all_labels=["a", "b", "c"], embedder=_FakeEmbedder(), llm_verifier=llm,
+            hac_threshold=0.9, id_prefix="item", max_rounds=1, probe_pairs=[("a", "b"), ("a", "zzz")],
+        )
+    lines = [r.getMessage() for r in caplog.records if r.getMessage().startswith("probe")]
+    assert any("same_cluster=True" in l and "verdict=SEPARATE" in l and "cos=" in l for l in lines), lines
+    assert any("'zzz' not in the pool" in l for l in lines), lines
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  Verifier answers: shape normalisation and one corrected re-ask (laudo item 8)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+from unittest import mock
+
+from src.ontodisco.dedup.dedup_base import _parse_cluster_response
+from src.ontodisco.llm.openai_utils import LLMTripletExtractor, cluster_group_errors, normalize_cluster_groups
+
+
+def _cli_extractor():
+    return LLMTripletExtractor(api_key=None, model="claude-haiku-5-5", provider="claude_cli", cli_path="claude")
+
+
+def test_bare_list_answer_is_accepted():
+    groups = [{"canonical_label": "a", "members": ["a", "b"]}]
+    assert normalize_cluster_groups(groups) == groups
+    ext = _cli_extractor()
+    with mock.patch.object(ext, "get_completion", return_value=groups) as call:
+        assert ext.verify_cluster_with_llm(["a", "b"]) == groups
+    assert call.call_count == 1, "a valid bare list needs no re-ask"
+
+
+def test_malformed_shapes_never_raise_and_stay_separate():
+    for groups in (["a", "b"], [{"canonical_label": "x", "members": "a"}], {"groups": "x"},
+                   [{"canonical_label": "x", "members": [1, 2]}]):
+        out = _parse_cluster_response(groups, None, ["a", "b"], 0)
+        assert sorted(out) == [("a", ["a"]), ("b", ["b"])], groups
+
+
+def test_duplicate_member_triggers_one_reask_that_fixes_it():
+    bad = {"groups": [{"canonical_label": "a", "members": ["a", "b"]},
+                      {"canonical_label": "b", "members": ["b", "c"]}]}
+    good = {"groups": [{"canonical_label": "a", "members": ["a", "b"]},
+                       {"canonical_label": "c", "members": ["c"]}]}
+    assert cluster_group_errors(bad["groups"], ["a", "b", "c"])
+    ext = _cli_extractor()
+    with mock.patch.object(ext, "get_completion", side_effect=[bad, good]) as call:
+        out = ext.verify_cluster_with_llm(["a", "b", "c"])
+    assert out == good["groups"] and call.call_count == 2
+    assert "more than one group" in call.call_args_list[1].kwargs["user_prompt"]
+    assert ext.get_reask_stats()["cluster_reasks_fixed"] == 1
+
+
+def test_failed_reask_keeps_first_answer_and_parser_stays_safe():
+    bad = {"groups": [{"canonical_label": "a", "members": ["a"]}]}  # "b" dropped
+    ext = _cli_extractor()
+    with mock.patch.object(ext, "get_completion", side_effect=[bad, "prose, not json"]):
+        groups = ext.verify_cluster_with_llm(["a", "b"])
+    assert groups == bad["groups"]
+    assert sorted(_parse_cluster_response(groups, None, ["a", "b"], 0)) == [("a", ["a"]), ("b", ["b"])]
+    assert ext.get_reask_stats() == {"cluster_reasks": 1, "cluster_reasks_fixed": 0, "cluster_reask_tokens": 0}
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  Review fixes: exhausted usage limit propagates; a re-ask never makes it worse
+# ═══════════════════════════════════════════════════════════════════════════════
+
+from src.ontodisco.dedup.dedup_base import _verdict_cache_for
+from src.ontodisco.llm.openai_utils import cluster_group_damage
+from src.ontodisco.llm.usage_gate import UsageLimitExhausted
+
+
+class _ExhaustedVerifier:
+    def verify_cluster_with_llm(self, members, surface_form_type="entity_type", member_context=None):
+        raise UsageLimitExhausted("limit")
+
+
+def test_exhausted_usage_limit_propagates_instead_of_keeping_all_apart():
+    verifier = _ExhaustedVerifier()
+    with pytest.raises(UsageLimitExhausted):
+        verify_clusters_with_llm({0: ["a", "b"], 1: ["c", "d"]}, verifier, verbose=False)
+    assert not _verdict_cache_for(verifier), "nothing may be cached as a verdict"
+
+
+def test_exhausted_usage_limit_in_stitch_propagates():
+    class _StitchExhausted(_NoMergeLLMVerifier):
+        def verify_cluster_with_llm(self, members, surface_form_type="entity_type", member_context=None):
+            if len(self.calls) >= 2:
+                raise UsageLimitExhausted("limit")
+            self.calls.append(list(members))
+            return [{"canonical_label": members[0], "members": list(members)}]  # merge the sub-batch
+
+    with pytest.raises(UsageLimitExhausted):
+        verify_clusters_with_llm({0: ["a", "b", "c", "d"]}, _StitchExhausted(), verbose=False,
+                                 max_cluster_size=2, max_workers=1)
+
+
+def test_malformed_reask_never_replaces_a_usable_first_answer():
+    first = {"groups": [{"canonical_label": "a", "members": ["a", "b"]},
+                        {"canonical_label": "b", "members": ["b"]}]}          # b twice, c and d missing
+    malformed = [{"canonical_label": "x", "members": "a"}]
+    assert cluster_group_damage(first["groups"], ["a", "b", "c", "d"]) == 3
+    assert cluster_group_damage(malformed, ["a", "b", "c", "d"]) == 4
+    ext = _cli_extractor()
+    with mock.patch.object(ext, "get_completion", side_effect=[first, malformed]):
+        assert ext.verify_cluster_with_llm(["a", "b", "c", "d"]) == first["groups"]
+
+
+def test_member_repeated_inside_one_group_is_not_in_two_groups():
+    groups = [{"canonical_label": "a", "members": ["a", "a", "b"]}]
+    assert cluster_group_errors(groups, ["a", "b"]) == []
+    ext = _cli_extractor()
+    with mock.patch.object(ext, "get_completion", return_value=groups) as call:
+        ext.verify_cluster_with_llm(["a", "b"])
+    assert call.call_count == 1

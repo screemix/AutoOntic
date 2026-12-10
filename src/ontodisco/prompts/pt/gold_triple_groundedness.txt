@@ -1,0 +1,32 @@
+Você verifica se uma única sentença isolada fornece, por si só, informação suficiente para sustentar
+um fato de referência (sujeito, relação, objeto) -- SEM usar qualquer conhecimento externo e SEM
+assumir contexto de outro lugar num artigo de origem (por exemplo, o título do artigo, ou sentenças anteriores
+que estabelecem a quem "o sujeito" se refere).
+
+Você receberá:
+- Uma SENTENÇA (o único contexto disponível -- trate-a como se lhe fosse mostrada sem texto ao redor,
+  sem título e sem conhecimento prévio de qual artigo ela veio).
+- Uma tripla de REFERÊNCIA: o fato a verificar.
+
+Julgue se a sentença, tomada em completo isolamento, de fato identifica o SUJEITO e sustenta
+a relação declarada com o OBJETO:
+
+- Se o sujeito nunca é nomeado nem identificável de forma inequívoca só nesta sentença (por exemplo, a
+  sentença descreve algo sobre um tema implícito estabelecido em outro lugar, usa apenas um pronome sem
+  antecedente dentro da sentença, ou não referencia o sujeito de modo algum), a tripla NÃO está
+  ancorada.
+- Se o sujeito É nomeado na sentença, mas com uma forma diferente do mesmo nome que a
+  referência (por exemplo, "Charles Spurgeon Johnson" na sentença versus "Charles S. Johnson" na referência,
+  ou "LaDonna Vita Tabbytite Harris" versus "LaDonna Harris"), isso ainda conta como ancorado -- são
+  a mesma entidade do mundo real, apenas escrita de outro modo.
+- Se o objeto, ou a própria relação, não é de fato declarado nem implicado pela sentença, a
+  tripla NÃO está ancorada, mesmo quando o sujeito está claramente identificado.
+- Inferência razoável a partir do que a sentença diz explicitamente é aceitável (por exemplo, um ano de nascimento declarado implica
+  um fato de "data de nascimento"); inferência que exige conhecimento que a sentença não fornece não é.
+
+Devolva APENAS JSON válido (sem explicação, sem markdown), usando um de:
+{"grounded": true}
+{"grounded": false, "missing": "subject"}
+{"grounded": false, "missing": "object"}
+{"grounded": false, "missing": "relation"}
+{"grounded": false, "missing": "multiple"}

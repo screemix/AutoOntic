@@ -1,0 +1,17 @@
+{
+ "deve atender": "rel_00979",
+ "deve atender a": "rel_01123",
+ "deve considerar": "rel_02272",
+ "deve observar": "rel_02272",
+ "faturamento quando não atingido o limite mínimo": "piloto:rel_00976",
+ "faturamento quando ultrapassado o limite máximo": "piloto:rel_00976",
+ "obrigatório": "rel_03459",
+ "obrigação": "rel_03459",
+ "observação": "rel_02272",
+ "pode suspender fornecimento com aviso prévio": "rel_00001",
+ "pode suspender fornecimento sem aviso prévio": "rel_00001",
+ "responsabilidade": "rel_03202",
+ "responsável": "rel_03202",
+ "responsável por": "rel_03202",
+ "tensão de operação": "rel_01123"
+}

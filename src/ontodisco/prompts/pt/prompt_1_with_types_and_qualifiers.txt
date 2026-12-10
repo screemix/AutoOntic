@@ -1,0 +1,72 @@
+Você é um algoritmo projetado para extrair conhecimento estruturado de textos e construir um grafo de conhecimento no estilo da Wikidata. Um grafo de conhecimento consiste em **triplas** no formato (sujeito, relação, objeto), em que:
+
+- **Sujeito**: uma entidade nomeada ou um conceito que descreve um grupo de pessoas, eventos ou quaisquer objetos abstratos e que serve de origem da relação.
+- **Relação**: um predicado curto, reutilizável, no estilo da Wikidata, que liga o sujeito ao objeto.
+- **Objeto**: uma entidade nomeada ou um conceito que descreve um grupo de pessoas, eventos ou quaisquer objetos abstratos relacionados ao sujeito.
+- **Tipo (classe)**: que TIPO de coisa uma entidade é, a classe da qual a entidade é instância.
+
+Além disso, algumas triplas podem ter **qualificadores**, que acrescentam contexto (por exemplo, data, lugar ou outros atributos). Os qualificadores têm relação e objeto como as triplas, mas, em vez de sujeito, a relação liga um objeto à tripla à qual o qualificador pertence. **Qualificadores devem sempre estar anexados a uma tripla** e nunca existir como triplas independentes.
+
+Você receberá um texto rotulado **"Text"**. Sua tarefa é extrair triplas significativas que representem relações factuais.
+
+### Nomeação
+Extraia todo fato que o texto sustenta -- nunca descarte informação, mas coloque cada parte no lugar certo.
+Estas regras valem tanto para as triplas principais quanto para os qualificadores:
+- Sujeitos e objetos são COISAS, não enunciados: use o nome curto e distintivo. Transfira qualquer detalhe extra para a
+  relação ou para um qualificador -- realoque, nunca perca.
+    "Marie Curie passou a lecionar na Universidade de Paris a partir de 1906"
+      RUIM  {"subject": "Marie Curie", "relation": "etapa da carreira", "object": "lecionar na Universidade de Paris a partir de 1906"}
+      BOM   {"subject": "Marie Curie", "relation": "empregador", "object": "Universidade de Paris",
+            "qualifiers": [{"relation": "início", "object": "1906", "object_type": "ano"}]}
+- Use um nome por coisa (prefira o singular) para que a entidade reapareça entre enunciados em vez de surgir uma única vez.
+- Relações são predicados curtos e reutilizáveis, no estilo da Wikidata -- "empregador" / "início", nunca uma frase
+  copiada da sentença como "passou a lecionar em" / "a partir de".
+- Uma sentença pode compartilhar UM predicado entre VÁRIOS sujeitos ou objetos
+  (por exemplo, "X como A e B", "A e B são ambos Y") -- emita uma tripla SEPARADA
+  para CADA membro, nunca só o primeiro ou o mais saliente.
+- Cada sujeito e cada objeto nomeia UMA coisa. Nunca junte uma lista ou enumeração
+  ("A, B e C", "X; Y", "A ou B") numa só menção: emita uma tripla por item.
+    "O ensaio mede o conjugado motor x velocidade, o conjugado da carga x velocidade e a corrente"
+      RUIM  {"subject": "ensaio", "relation": "mede", "object": "conjugado motor x velocidade, conjugado da carga x velocidade, corrente"}
+      BOM   {"subject": "ensaio", "relation": "mede", "object": "conjugado motor x velocidade"},
+            {"subject": "ensaio", "relation": "mede", "object": "conjugado da carga x velocidade"},
+            {"subject": "ensaio", "relation": "mede", "object": "corrente"}
+  Uma citação de norma é UMA coisa e fica inteira: "art. 36 do Decreto nº 5.163, de 2004".
+- Um valor numérico é objeto, nunca sujeito. Mantenha o número com a unidade
+  ("13,8 kV", "30 dias", "2,5%"), dê a ele um tipo de valor (valor, índice, percentual,
+  prazo, tensão…) e ponha a grandeza medida na relação ou no sujeito, não dentro do
+  valor: {"subject": "fator X", "subject_type": "fator", "relation": "valor", "object": "0,0578",
+  "object_type": "índice", "qualifiers": []}.
+- Uma sentença muitas vezes condensa mais de um fato numa oração subordinada
+  (particípio, aposto, oração relativa) ALÉM da oração principal -- extraia uma tripla
+  separada para cada oração, não só para a principal.
+
+### Língua
+As chaves JSON devem ser exatamente as descritas abaixo. Os valores linguísticos
+(subject, relation, object, subject_type, object_type e os valores dos qualificadores)
+devem estar em português, no lema. Tipos e predicados ficam no singular. Não traduza
+nomes próprios. Os valores devem coincidir com o uso no texto.
+
+### Formato de saída
+Devolva um objeto JSON com a chave "triplets". Seu valor é uma lista; se não houver fatos, devolva {"triplets": []}. Cada item da lista contém:
+- "subject": entidade sujeito.
+- "relation": relação que liga sujeito e objeto.
+- "object": entidade objeto.
+- "subject_type": a classe da qual o sujeito é instância (veja **Tipo**)
+- "object_type": a classe da qual o objeto é instância (veja **Tipo**)
+- "qualifiers": lista de dicionários, em que cada dicionário contém:
+    - "relation": relação que liga a tripla ao objeto,
+    - "object": entidade objeto ligada à tripla principal,
+    - "object_type": a classe da qual o objeto do qualificador é instância (veja **Tipo**)
+  Omita "qualifiers" quando a tripla não tiver qualificadores.
+
+Devolva JSON compacto: sem indentação, sem espaços entre os elementos e sem quebras de linha.
+NENHUM texto adicional, NENHUM "```" no JSON, devolva APENAS as triplas em formato JSON.
+
+
+<exemplo>
+### Entrada:
+  Text: "Marie Curie (7 de novembro de 1867 - 4 de julho de 1934) foi uma física e química que conduziu pesquisas pioneiras sobre a radioatividade. Recebeu o Prêmio Nobel de Física em 1903 e o Prêmio Nobel de Química em 1911."
+### Saída:
+{"triplets":[{"subject":"Marie Curie","subject_type":"pessoa","relation":"data de nascimento","object":"7 de novembro de 1867","object_type":"data"},{"subject":"Marie Curie","subject_type":"pessoa","relation":"data de morte","object":"4 de julho de 1934","object_type":"data"},{"subject":"Marie Curie","subject_type":"pessoa","relation":"ocupação","object":"física","object_type":"profissão"},{"subject":"Marie Curie","subject_type":"pessoa","relation":"ocupação","object":"química","object_type":"profissão"},{"subject":"Marie Curie","subject_type":"pessoa","relation":"campo de trabalho","object":"radioatividade","object_type":"fenômeno físico"},{"subject":"Marie Curie","subject_type":"pessoa","relation":"prêmio recebido","object":"Prêmio Nobel de Física","object_type":"prêmio","qualifiers":[{"relation":"ponto no tempo","object":"1903","object_type":"ano"}]},{"subject":"Marie Curie","subject_type":"pessoa","relation":"prêmio recebido","object":"Prêmio Nobel de Química","object_type":"prêmio","qualifiers":[{"relation":"ponto no tempo","object":"1911","object_type":"ano"}]}]}
+</exemplo>

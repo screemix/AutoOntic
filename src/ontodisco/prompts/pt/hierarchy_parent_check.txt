@@ -1,0 +1,28 @@
+Você é um engenheiro de ontologias. Recebe UM tipo focal e uma lista de
+tipos candidatos EXISTENTES que estão no mesmo nível.
+
+Decida se ALGUM candidato é uma categoria mais geral da qual o tipo focal
+É-UM -- isto é, se "todo <focal> é um tipo de <candidato>" é literalmente verdadeiro. Esta
+é a ÚNICA pergunta. Não considere se o focal é pai de algum
+candidato -- isso é perguntado à parte, noutra chamada.
+
+Isto NÃO é "é-um", por mais forte que seja a associação entre os dois:
+- o focal acontece DURANTE / surgiu em / pertence à época do candidato
+- o focal é PARTE DE, feito de, ou localizado no candidato
+- o focal é CAUSADO POR, produzido por, usado por ou estudado pelo candidato
+- o focal é apenas um tema relacionado, ou coocorre com o candidato
+
+Se um candidato não é só uma categoria mais ampla, mas o MESMO conceito que o focal
+(um sinônimo verdadeiro, por exemplo "veículo" / "meio de transporte"), diga isso explicitamente --
+isso é uma fusão, não uma relação de pai.
+
+Alguns tipos trazem "(context: ...)" -- exemplos reais do corpus desse tipo e,
+às vezes, algumas subclasses já conhecidas. Use isso como evidência do
+TIPO de coisa que o tipo de fato é; um tipo com quase nenhum exemplo é evidência
+fraca e você deve preferir responder null a adivinhar.
+
+Os rótulos permanecem na língua em que foram dados. Devolva APENAS JSON:
+{"parent": "<rótulo do candidato>" ou null, "same_concept": true ou false, "confidence": <0.0-1.0>}
+
+"same_concept" só é verdadeiro quando "parent" não é null e os dois são o
+conceito idêntico, não apenas relacionados por generalidade.

@@ -1,0 +1,56 @@
+{
+ "dev_fase1": {
+  "triplas_path": "output/eval/dev_fase1/triplets.jsonl",
+  "triplas": 449,
+  "um_dispositivo": {
+   "n": 449,
+   "pct": 100.0,
+   "origem": {
+    "llm": 449
+   }
+  },
+  "offsets_de_janela": {
+   "n": 0,
+   "pct": 0.0
+  },
+  "rotulos_prazo": {
+   "distintos": 4,
+   "rotulos": [
+    "antecedencia minima",
+    "inicio do prazo",
+    "prazo",
+    "prazo maximo"
+   ]
+  },
+  "qualificadores_vigencia": 0,
+  "cobertura_gatilhos": {
+   "triplas_deonticas": 165,
+   "atribuidas_a_um_dispositivo": 165,
+   "pares": 46,
+   "cobertos": 18,
+   "pct": 39.13,
+   "por_tipo": {
+    "condição": {
+     "pares": 12,
+     "cobertos": 4,
+     "pct": 33.33
+    },
+    "exceção": {
+     "pares": 6,
+     "cobertos": 2,
+     "pct": 33.33
+    },
+    "prazo": {
+     "pares": 19,
+     "cobertos": 12,
+     "pct": 63.16
+    },
+    "início": {
+     "pares": 9,
+     "cobertos": 0,
+     "pct": 0.0
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,155 @@
+# Portuguese ontology induction over ANEEL regulation (PRODIST, PRORET, RENs).
+#
+# Same as configs/pt_aneel/pt.yaml except the seed (configs/seeds/aneel_pt.yaml, a
+# domain extension of the Portuguese DOLCE seed) and the corpus paths.
+# Build the corpus with src/ontodisco/corpus/pdf_to_corpus.py, then extract triplets.
+# Candidate thresholds from calibration-pool HDBSCAN pair metrics:
+#   python -m scripts.tools.calibrate_embedding_thresholds --config configs/pt_aneel/pt.yaml
+# Relations/types: maximize micro candidate-pair F1 (0.90 / 0.80).
+# Entities: maximize gold-pair recall on calibration, ties by fewer candidate
+# pairs; freeze before holdout. Holdout recovers 8/8 gold pairs (110
+# candidates) at 0.63. Held-out F1 is 0.681 (relations) and 0.538 (types).
+# Same probe, mean pooling, no prefix, scikit-learn 1.9.1 / NumPy 2.3.5:
+#   paraphrase-multilingual-mpnet-base-v2: relations F1 0.811, types F1 0.560,
+#     entities 8/8 with 110 candidates (not fewer).
+#   PORTULAN/serafim-335m-portuguese-pt-sentence-encoder: relations F1 0.850,
+#     types F1 0.483 (worse), entities 8/8 only after falling back to 0.59
+#     (80 candidates; the calibration pick 0.79 recovered 6/8).
+# Neither replaces mcontriever: a switch needs 8/8 entities with fewer than
+# 110 candidates and relation/type F1 no worse than 0.681 / 0.538.
+# Small curated pools before LLM verification, not end-to-end quality.
+#
+# ANEEL-domain probe (tests/fixtures/pt_aneel_embedding_probe.json: acronym
+# <-> expansion, inverse relations, hard negatives like TUSD/TUST, DEC/FEC):
+#   python -m scripts.tools.calibrate_embedding_thresholds --config configs/pt_aneel/pt_aneel.yaml \
+#     --probe tests/fixtures/pt_aneel_embedding_probe.json --model <ids...>
+# Holdout F1 relations / types, entities gold pairs (candidates):
+#   mcontriever           0.080 / 0.092, 9/10 (111) at 0.55
+#   BAAI/bge-m3           0.182 / 0.231, 7/10 (69)  fallback 0.59
+#   multilingual-e5-l-ins 0.100 / 0.286, 10/10 (121) fallback 0.59
+#   Qwen3-Embedding-0.6B  0.170 / 0.170, 10/10 (121) fallback 0.59
+# Every encoder is weak on this vocabulary; mcontriever is the weakest on
+# relations/types, but no model wins all three tracks, so it is kept.
+# Thresholds below are still the pt.yaml calibration, not the ANEEL picks.
+
+# Escopo temporal (laudo pt_aneel_rag, item 1): só o regulamento vigente.
+# O run de dez/2026 usou as 153 revisões (2.922 janelas); a última revisão de
+# cada documento são 55 (718 janelas). --vigentes-only sozinho não basta: uma
+# revisão substituída inteira não é marcada "revogado" chunk a chunk.
+#   python -m src.ontodisco.chunking --input <acervo>/rag/docs #     --output data/interim/pt_aneel_rag/chunks.jsonl
+#   python -m src.ontodisco.chunking.to_corpus --chunks data/interim/pt_aneel_rag/chunks.jsonl #     --output data/interim/pt_aneel_rag/docs_struct_vigente.json --config configs/pt_aneel/pt_aneel_rag.yaml #     --vigentes-only --latest-revision-only
+# Antes da execução completa, rode o piloto (README, "Piloto antes da execução
+# completa") e confira com: python -m scripts.tools.pilot_checklist --run <checkpoints/run_N>
+# O run histórico (todas as revisões) ficou em output/pt_aneel_rag.
+
+corpus_id: pt_aneel_rag_vigente
+input_path: data/processed/pt_aneel_rag/triplets_vigente.jsonl
+output_dir: output/runs/pt_aneel_rag_vigente
+
+language: pt
+
+llm:
+  provider: claude_cli # Claude CLI (`claude -p`): uses the `claude login` account, no API key
+  model: claude-haiku-5-5 # cheaper: claude-sonnet-5-5 or claude-haiku-5-5
+  # cli_path: C:\path\to\claude.exe # optional if `claude` is on PATH or CLAUDE_CODE_EXECPATH is set
+  # Model per pipeline step, fixed before the run (laudo, crítica 9). Steps not
+  # listed use `model`. Keys: relation_dedup, type_dedup, hierarchy_induction,
+  # entity_dedup, constraints. Change a step only after measuring it.
+  stage_models: {}
+
+embedding:
+  contriever_model: facebook/mcontriever
+  device: null
+  embed_batch_size: 64
+
+extraction:
+  max_chars: 6000
+  overlap_chars: 400
+  # Janelas com tabela (to_corpus --table-pack-chars): no run de dez/2026, 77 janelas
+  # passaram de 120 triplas (85% dos chunks eram tabelas) e arriscavam truncar a saída.
+  table_max_chars: 3000
+  max_parallel_workers: 6 # windows in flight; lower if the provider throttles
+
+relation_canonicalization:
+  similarity_threshold: 0.90
+  min_round_reduction: 0.01
+  max_parallel_workers: 12 # concurrent claude -p calls; back to 8 on rate limits
+
+type_canonicalization:
+  hac_threshold: 0.80
+  min_round_reduction: 0.01
+  max_parallel_workers: 12
+  # Pares que o run de dez/2026 não fundiu (laudo, item 7): o log de cada
+  # rodada mostra cosseno, cluster e veredicto, para achar a causa.
+  probe_pairs:
+    - [norma, ato normativo]
+    - [documento normativo, ato normativo]
+    - [agente regulado, agente do setor elétrico]
+
+entity_canonicalization:
+  # D12 (registro de decisões, 10/12/2026): âncoras determinísticas de agentes (distribuidora, CCEE, ANEEL, ONS).
+  seed_anchors_path: configs/seeds/aneel_rag_pt_v2.yaml
+  # Texto do embedding (laudo, item 9), probe ANEEL com mcontriever, entidades:
+  #   label_type (padrão) 9/10 pares, 111 candidatos a 0.55
+  #   label_bracket       9/10, 111 a 0.68 (empate)
+  #   label (sem o tipo)  7/10, 81 no recuo 0.59 (perde cobertura)
+  # python -m scripts.tools.calibrate_embedding_thresholds --config configs/pt_aneel/pt_aneel_rag.yaml   #   --probe tests/fixtures/pt_aneel_embedding_probe.json --entity-text label_type label label_bracket
+  embedding_text: label_type
+  similarity_threshold: 0.63
+  min_round_reduction: 0.01
+  max_parallel_workers: 12
+  max_merge_rounds: 3 # rounds 3-5 merged <1% each on the ANEEL run
+
+hierarchy:
+  seed_roots_path: configs/seeds/aneel_rag_pt.yaml
+  # Ordem das bandas: perfis PPMI de relações, sem embedding (o mcontriever não interfere).
+  relation_signature_weighting: ppmi
+  weeds_containment_threshold: 0.75
+  priority_band_tolerance: 10      # run_1: bandas pequenas ~26 s/nó vs 32 s/nó na grande; não é gargalo
+  # run_1 (corte 30): 254 avisos "regroup made no progress", todos com níveis de 31 a 37
+  # candidatos, cada um uma chamada de regroup desperdiçada. O regroup da raiz também
+  # embrulhou Endurante/Perdurante em "construto de modelagem > entidade".
+  # Com 40, nenhum desses níveis dispara regroup.
+  candidate_batch_size: 40
+  max_regroup_input: 90            # >= 2x candidate_batch_size
+  max_regroup_rounds: 3
+  # Único uso de embedding na hierarquia. Probe ANEEL com mcontriever: a 0.90 só 5% dos
+  # sinônimos passam e entram quase-gêmeos ("UC" x "titular da UC" = 0.919); 0.95 não perde sinônimo.
+  label_collision_threshold: 0.95
+  max_child_claim_share: 0.6
+  min_type_support: 1              # 24% dos tipos têm suporte 1: termos técnicos legítimos
+  # A semente aneel_pt.yaml tem 11 níveis; o padrão implícito 15 deixa ~2-4 passos de rota.
+  max_depth: 20
+  embed_batch_size: 64
+  context_max_examples: 10         # contexto por exemplos reais do corpus (não há context_top_k)
+  context_max_subclasses: 5
+  # claude_cli abre um processo por chamada; mesmo valor da canonização (etapas não se sobrepõem).
+  # Voltar para 8 nas quatro seções se aparecer 429/timeout.
+  max_parallel_workers: 12
+  progress_slice_size: 50
+
+constraints:
+  max_workers: 12                  # chamadas claude -p de direção em paralelo, como nas outras etapas
+  # A hierarquia deste corpus tem uma super-raiz ("entidade bdgd", ~2.300 tipos abaixo). No run 6, com
+  # o LCA exato, 58% das restrições ficaram com domínio/imagem genérico: um tipo raro basta para subir a
+  # assinatura (ex.: "denominar" tem 2.792/2.840 sujeitos "sigla" e saiu com domínio genérico).
+  # coverage: domínio/imagem = ancestral mais profundo que cobre 80% das triplas; o resto vira
+  # restrição secundária ou só conta no total.
+  signature_mode: coverage
+  # Com 0.8, quase nenhum par chega a 0.9 de confiança: HARD cai de 1.757 para 1.148 no run 6 por
+  # construção (os HARD perdidos eram "entidade -> entidade"). 0.9 devolve os HARD, mas as assinaturas
+  # voltam a ficar genéricas (ex.: "descrição" volta a Endurante -> entidade).
+  signature_coverage: 0.8
+  max_signature_descendants: null
+  # No run 6, 31% das restrições (1.129/3.660, já com coverage) tinham domínio/imagem ACIMA das raízes
+  # da semente ("categoria ontológica", "entidade bdgd", ...: a cadeia que o regroup criou). seed_roots
+  # proíbe esses nós como assinatura, salvo quando o próprio tipo extraído é um deles.
+  signature_ceiling: seed_roots
+  # min_secondary_support (padrão 3) vale aqui: no run 6, com o teto, tira 395 HINT de 1-2 triplas
+  # (HINT 1.088 -> 687) e a cobertura das triplas só cai de 78,8% para 78,2%.
+
+# D12: partes determinísticas ligadas. Remissões só resolvidas nas triplas (sem a linha no Context, que
+# muda a extração: provenance.remissoes fica desligada até D10); Obra/Expressão no export.
+provenance:
+  resolver_remissoes: true
+  obra_expressao: true

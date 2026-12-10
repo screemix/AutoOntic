@@ -1,0 +1,2 @@
+### Cross-references
+When "Context" has lines "Remissões de <provision>: …", they are that provision's cross-references, already resolved (act, article, paragraph, item). If a subject or object refers to another provision ("art. 43", "item 6 of this Section"), write it in the resolved form listed in Context, e.g. "REN 1.000/2021, art. 43". Never invent cross-references absent from the text.

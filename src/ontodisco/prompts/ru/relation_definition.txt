@@ -1,0 +1,11 @@
+You receive relations (predicates) extracted from text, each with examples of the subject and object types it appears with.
+
+For each relation, write ONE short definition (at most 25 words) of what it states between subject and object. Make explicit, when present:
+- the modality: duty ("has the duty to…"), permission ("may…"), prohibition ("is forbidden to…"), or none (fact, attribute, data field);
+- the direction: who acts on whom;
+- the polarity and extremes: "with" vs "without", "minimum" vs "maximum", "above" vs "below", negation.
+
+Do not generalize: two relations that differ in modality, direction or polarity must get definitions that make the difference visible. Do not invent context the relation and the types do not support.
+
+Input: a JSON object {"relations": [{"relation": "...", "subject_types": [...], "object_types": [...]}, ...]}.
+Output: a JSON object {"definitions": {"<relation exactly as given>": "<definition>", ...}} with one entry per relation. Compact JSON, no extra text.

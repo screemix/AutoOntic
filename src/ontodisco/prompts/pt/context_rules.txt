@@ -1,0 +1,6 @@
+### Contexto
+A mensagem do usuário é um objeto JSON com dois campos: "Context", somente leitura, e "Text", o trecho novo.
+"Context" pode ser o final do trecho anterior ou a localização de "Text" no documento: o caminho do ato normativo (capítulo, seção, artigo, item) e os enunciados dos dispositivos superiores (caput, parágrafo, item pai).
+Use "Context" apenas para resolver referências em "Text" ("o agente", "deste artigo", "no prazo previsto", siglas) e para completar uma relação expressa em "Text".
+Extraia somente fatos afirmados em "Text". Nunca extraia um fato sustentado só por "Context". Uma nova ocorrência do mesmo fato em "Text" continua válida.
+Se "Text" não trouxer fatos, devolva {"triplets": []}.

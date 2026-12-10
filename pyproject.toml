@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autoontic"
+version = "0.1.0"
+description = "Ontology discovery from extracted triples (pipeline ontodisco + regulatory ANEEL tooling)"
+readme = "README.md"
+requires-python = ">=3.11"
+dynamic = ["dependencies", "optional-dependencies"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+# Tests, exporters and the Streamlit viewer: pip install -e .[dev]
+optional-dependencies.dev = { file = ["requirements-dev.txt"] }
+
+# Code imports the package as `src.ontodisco` and the viewer as `apps.webapp` from the
+# repository root, so both are installed from the root (not from src/). With
+# `pip install -e .` they import from any cwd, without sys.path edits; scripts/ is
+# run from the root as `python -m scripts.<group>.<module>`.
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*", "apps*"]
+
+[tool.setuptools.package-data]
+"*" = ["prompts/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

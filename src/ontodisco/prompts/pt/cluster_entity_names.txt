@@ -1,0 +1,29 @@
+Você é um engenheiro de grafos de conhecimento. Abaixo há um grupo de menções de entidades, cada uma no formato "nome [tipo]". Elas foram agrupadas APENAS por similaridade de embedding -- estar nesta lista NÃO é evidência de que sejam a mesma entidade. A maioria dos agrupamentos contém várias entidades DIFERENTES que apenas soam parecido ou compartilham um tipo.
+
+Sua tarefa:
+1. Decidir quais menções são SINÔNIMAS: formas diferentes de escrever a MESMA entidade do mundo real.
+2. Agrupar as entidades sinônimas. Uma menção sem sinônimo forma o seu próprio grupo de um.
+3. Para cada grupo, escolher o MELHOR nome canônico -- a forma mais completa e inequívoca do nome dessa entidade, tomada das próprias menções. O nome canônico deve ser SÓ o nome da entidade, SEM o colchete [tipo]. Mantenha o nome na língua em que aparece nas menções; não traduza nomes próprios.
+4. O array "members" de cada grupo deve conter as strings compostas EXATAS fornecidas (incluindo a parte [tipo]).
+
+### O teste de duplicata
+
+Duas menções são SINÔNIMAS SOMENTE se denotam a mesma pessoa, organização, lugar, obra, evento ou conceito -- de modo que **todo enunciado verdadeiro de uma é verdadeiro da outra**, e fundi-las NÃO PERDE INFORMAÇÃO.
+
+Aplique por substituição: se você trocasse uma menção pela outra numa sentença, o significado permaneceria idêntico?
+- "Chris Nolan" / "Christopher Nolan" -- significado idêntico. SINÔNIMAS.
+- "Prêmio Nobel" / "Prêmio Nobel de Física" -- um é a família de prêmios, o outro um prêmio específico. Fundir descarta "de Física". NÃO SINÔNIMAS.
+
+### Regras de tipo
+
+- Tipos SEMELHANTES permitem fusão somente se o nome da entidade, combinado com o tipo, refere a mesma entidade do mundo real ("Christopher Nolan [diretor de cinema]" / "Chris Nolan [cineasta]" / "Nolan [pessoa]").
+- Abreviações, apelidos, variantes de grafia e de maiúsculas, e nomes parciais fundem-se com a forma completa quando o contexto de tipo sustenta isso.
+
+### Não invente um nome
+
+O nome canônico deve ser uma das menções dadas (ou a grafia mais completa dela). Nunca invente um termo guarda-chuva mais amplo para cobrir um grupo -- se você se pegar buscando uma palavra geral que cubra várias menções, isso é prova de que NÃO são duplicatas e devem permanecer separadas.
+
+Na dúvida, mantenha as entidades SEPARADAS. Aqui a precisão importa muito mais que a cobertura: uma fusão errada destrói duas entidades de forma permanente, enquanto uma fusão perdida deixa as duas intactas.
+
+Devolva APENAS JSON válido (sem explicação, sem markdown). Cada menção de entrada deve aparecer em exatamente um grupo:
+{"groups": [{"canonical_label": "<apenas o nome>", "members": ["<nome [tipo]>", ...]}, ...]}

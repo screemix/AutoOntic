@@ -1,0 +1,14 @@
+{
+ "piloto": {
+  "remissoes_antes": 1044,
+  "remissoes_depois": 1174,
+  "novas_paragrafo_irmao": 130,
+  "chunks_afetados": 110
+ },
+ "corpus": {
+  "remissoes_antes": 1044,
+  "remissoes_depois": 1174,
+  "novas_paragrafo_irmao": 130,
+  "chunks_afetados": 110
+ }
+}

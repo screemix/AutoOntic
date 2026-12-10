@@ -27,10 +27,11 @@ import hashlib
 
 import numpy as np
 
-from src.ontodisco import hierarchy_induction as hi
-from src.ontodisco.hierarchy_induction import HierarchyConfig, induce_hierarchy
-from src.ontodisco.relation_dedup import RelationDeduplicationResult
-from src.ontodisco.type_dedup import CanonicalType, TypeDeduplicationResult
+from src.ontodisco.hierarchy import hierarchy_induction as hi
+import pytest
+from src.ontodisco.hierarchy.hierarchy_induction import HierarchyConfig, induce_hierarchy
+from src.ontodisco.dedup.relation_dedup import RelationDeduplicationResult
+from src.ontodisco.dedup.type_dedup import CanonicalType, TypeDeduplicationResult
 
 
 class _FakeEmbedder:
@@ -276,7 +277,7 @@ def test_resolve_or_mint_parent_is_race_free_across_concurrent_anchors(monkeypat
     import threading
     from concurrent.futures import ThreadPoolExecutor
 
-    from src.ontodisco.hierarchy_induction import SynthesizedType, _Node, _resolve_or_mint_parent
+    from src.ontodisco.hierarchy.hierarchy_induction import SynthesizedType, _Node, _resolve_or_mint_parent
 
     n_threads = 8
     barrier = threading.Barrier(n_threads)
@@ -332,3 +333,216 @@ def test_top_level_candidates_are_roots_not_unplaced_pool_members(monkeypatch):
     assert seen == [("alpha",), ("alpha", "beta"), ("alpha", "beta", "gamma")], llm.parent_asked
     assert len(result.hierarchy.roots) == 4
     assert not result.hierarchy.edges
+
+
+def test_progress_snapshot_resumes_after_interrupted_slice(monkeypatch, tmp_path):
+    """A crash mid-band resumes at the last finished slice: the replay makes
+    no LLM calls for nodes already placed and yields the same hierarchy."""
+    labels = [f"tipo {i}" for i in range(7)]
+    monkeypatch.setattr(hi, "ContrieverEmbedder", _FakeEmbedder)
+    type_vocab, relation_vocab = _vocabs(labels)
+    cfg = HierarchyConfig(max_parallel_workers=1, progress_slice_size=2)
+    reference = induce_hierarchy(type_vocab, relation_vocab, _FakeLLM(), triplets=[], config=cfg)
+
+    progress = tmp_path / "h.progress.pkl"
+
+    class _Crash(_FakeLLM):
+        def check_hierarchy_parent(self, focal_label, candidate_labels, **kw):
+            if focal_label == "tipo 5":
+                raise KeyboardInterrupt
+            return super().check_hierarchy_parent(focal_label, candidate_labels, **kw)
+
+    with pytest.raises(KeyboardInterrupt):
+        induce_hierarchy(*_vocabs(labels), _Crash(), triplets=[], config=cfg, progress_path=progress)
+    assert progress.exists()
+
+    llm = _FakeLLM()
+    resumed = induce_hierarchy(*_vocabs(labels), llm, triplets=[], config=cfg, progress_path=progress)
+    assert {f for f, _ in llm.parent_asked} <= {"tipo 4", "tipo 5", "tipo 6"}
+    assert sorted(resumed.hierarchy.roots) == sorted(reference.hierarchy.roots)
+
+
+def test_progress_snapshot_from_another_seed_is_ignored(monkeypatch, tmp_path):
+    """Laudo pt_aneel_rag §6.1: a snapshot saved with one seed must not be
+    resumed with another -- it carries the old seed's nodes and edges."""
+    labels = [f"tipo {i}" for i in range(7)]
+    monkeypatch.setattr(hi, "ContrieverEmbedder", _FakeEmbedder)
+    progress = tmp_path / "h.progress.pkl"
+
+    class _Crash(_FakeLLM):
+        def check_hierarchy_parent(self, focal_label, candidate_labels, **kw):
+            if focal_label == "tipo 5":
+                raise KeyboardInterrupt
+            return super().check_hierarchy_parent(focal_label, candidate_labels, **kw)
+
+    old = HierarchyConfig(max_parallel_workers=1, progress_slice_size=2, seed_roots=["S1"])
+    with pytest.raises(KeyboardInterrupt):
+        induce_hierarchy(*_vocabs(labels), _Crash(), triplets=[], config=old, progress_path=progress)
+    assert progress.exists()
+
+    llm = _FakeLLM()
+    new = HierarchyConfig(max_parallel_workers=1, progress_slice_size=2, seed_roots=["S2"])
+    result = induce_hierarchy(*_vocabs(labels), llm, triplets=[], config=new, progress_path=progress)
+    assert "tipo 0" in {f for f, _ in llm.parent_asked}, "snapshot should have been discarded"
+    assert "S1" not in {t.canonical_label for t in result.synthesized_types}
+
+
+@pytest.mark.parametrize("seed_roots", [
+    ["X", {"label": "P", "children": ["X", "Y"]}],                       # root first, then child
+    [{"label": "P", "children": [{"label": "X", "children": ["Z"]}]}, {"label": "X", "children": ["Y"]}],
+])
+def test_seed_label_used_as_root_and_child_keeps_first_position(monkeypatch, seed_roots):
+    """Laudo pt_aneel_rag §6.1: a seed label used as root and as child raised
+    KeyError (pinned root missing from the pool). The first position wins,
+    in either order, and the later occurrence's children are kept."""
+    labels = ["a"]
+    result, _ = _run(labels, monkeypatch=monkeypatch, seed_roots=seed_roots)
+    by_id = _by_id(labels, result)
+    id_of = {lab: tid for tid, lab in by_id.items()}
+    parent = {e.child_type_id: e.parent_type_id for e in result.hierarchy.edges}
+    roots = {by_id[r] for r in result.hierarchy.roots}
+    if seed_roots[0] == "X":
+        assert "X" in roots and id_of["X"] not in parent
+    else:
+        assert "X" not in roots and parent[id_of["X"]] == id_of["P"]
+    assert parent[id_of["Y"]] == id_of["X"] or parent[id_of["Y"]] == id_of["P"]
+
+
+def test_resume_reports_hierarchy_built_from_another_seed(tmp_path):
+    from src.ontodisco.core.pipeline import PipelineConfig, _write_hierarchy_seed, check_hierarchy_seed
+
+    config = PipelineConfig()
+    config.hierarchy.seed_roots = ["S1"]
+    assert check_hierarchy_seed(tmp_path, config) is None  # no record: not verified, no error
+    _write_hierarchy_seed(tmp_path, config)
+    assert check_hierarchy_seed(tmp_path, config) is None
+    config.hierarchy.seed_roots = [{"label": "S1", "aliases": ["norma"]}]
+    assert "another seed" in check_hierarchy_seed(tmp_path, config)
+
+
+# ── Seed nodes keep their position (laudo pt_aneel_rag, crítica 1) ─────────────
+
+def test_regroup_never_offers_seed_roots_and_they_stay_roots(monkeypatch):
+    """The pt_aneel_rag run buried Endurante/Perdurante/Abstrato under a
+    regroup-minted "categoria ontológica". Seed roots must never reach the
+    regroup LLM and must still be roots at the end."""
+    labels = ["p", "q", "r"]
+    regroup_script = {
+        frozenset(["p", "q"]): [{"label": "pq_group", "definition": "", "members": ["p", "q"]}],
+        frozenset(["S1", "S2", "p", "q"]): [{"label": "top", "definition": "", "members": ["S1", "S2"]}],
+    }
+    result, llm = _run(
+        labels, regroup_script=regroup_script, monkeypatch=monkeypatch,
+        seed_roots=["S1", "S2"], candidate_batch_size=3, max_regroup_input=90, max_regroup_rounds=3,
+    )
+    by_id = _by_id(labels, result)
+    assert llm.regroup_asked, "level overflowed, so regroup should fire on the non-seed members"
+    assert all("S1" not in asked and "S2" not in asked for asked in llm.regroup_asked), llm.regroup_asked
+    root_labels = {by_id[r] for r in result.hierarchy.roots}
+    assert {"S1", "S2"} <= root_labels
+    assert "top" not in by_id.values()
+
+
+def test_child_claim_on_seed_root_is_ignored(monkeypatch):
+    labels = ["x"]
+    child_script = {("x", frozenset(["S1"])): {"children": ["S1"]}}
+    result, llm = _run(labels, child_script=child_script, monkeypatch=monkeypatch, seed_roots=["S1"])
+    by_id = _by_id(labels, result)
+    assert llm.child_asked, "the child check must have been asked"
+    assert not result.hierarchy.parents.get(next(t for t, lab in by_id.items() if lab == "S1"))
+    assert {by_id[r] for r in result.hierarchy.roots} == {"S1", "x"}
+
+
+def test_same_concept_with_seed_root_keeps_the_seed_node(monkeypatch):
+    """`min(ids)` used to make the corpus type (type_0000) win over
+    type_seed0000 and erase the seed label."""
+    labels = ["coisa do corpus"]
+    parent_script = {("coisa do corpus", frozenset(["S1"])): {"parent": "S1", "same_concept": True}}
+    result, _ = _run(labels, parent_script=parent_script, monkeypatch=monkeypatch, seed_roots=["S1"])
+    by_id = _by_id(labels, result)
+    assert [by_id[r] for r in result.hierarchy.roots] == ["S1"]
+    assert result.hierarchy.roots[0].startswith("type_seed")
+
+
+def test_seed_alias_adopts_corpus_type(monkeypatch):
+    labels = ["entidade bdgd", "y"]
+    seed = [{"label": "Abstrato", "children": [
+        {"label": "Entidade do modelo BDGD", "aliases": ["entidade bdgd"]},
+    ]}]
+    result, _ = _run(labels, monkeypatch=monkeypatch, seed_roots=seed)
+    by_id = _by_id(labels, result)
+    parent_of = {by_id[c]: by_id[p[0]] for c, p in result.hierarchy.parents.items()}
+    assert parent_of["entidade bdgd"] == "Abstrato"
+    assert "Entidade do modelo BDGD" not in by_id.values(), "alias must adopt, not mint a new seed node"
+
+
+def test_seed_alias_pins_corpus_synonym_when_seed_label_exists(monkeypatch):
+    """"entidade de modelagem" exists in the corpus, so the alias cannot be
+    adopted; the aliased corpus type is pinned under it instead of floating
+    free (the pt_aneel_rag super-root)."""
+    labels = ["entidade de modelagem", "entidade bdgd"]
+    seed = [{"label": "Abstrato", "children": [
+        {"label": "Entidade de modelagem", "aliases": ["entidade bdgd"]},
+    ]}]
+    result, llm = _run(labels, monkeypatch=monkeypatch, seed_roots=seed)
+    by_id = _by_id(labels, result)
+    parent_of = {by_id[c]: by_id[p[0]] for c, p in result.hierarchy.parents.items()}
+    assert parent_of["entidade bdgd"] == "entidade de modelagem"
+    assert [by_id[r] for r in result.hierarchy.roots] == ["Abstrato"]
+    assert not llm.parent_asked, "both corpus types are seed-placed; nothing left for the LLM"
+
+
+def test_load_seed_roots_attach_aliases(tmp_path):
+    from src.ontodisco.core.pipeline import flatten_seed_labels, load_seed_roots
+    (tmp_path / "base.yaml").write_text("seed_roots:\n  - label: Ato normativo\n", encoding="utf-8")
+    (tmp_path / "ext.yaml").write_text(
+        "extends: base.yaml\nattach:\n  - under: Ato normativo\n    aliases: [norma]\n", encoding="utf-8")
+    roots = load_seed_roots(tmp_path / "ext.yaml")
+    assert roots[0]["aliases"] == ["norma"]
+    assert "norma" in flatten_seed_labels(roots)
+
+
+def test_exhausted_usage_limit_stops_induction_instead_of_leaving_roots(monkeypatch):
+    """An exhausted usage limit fails every later call at once. Swallowing it
+    as "no parent" would finish with every type a root (revisão das correções
+    do laudo pt_aneel_rag)."""
+    from src.ontodisco.llm.usage_gate import UsageLimitExhausted
+
+    class _Exhausted(_FakeLLM):
+        def check_hierarchy_parent(self, focal_label, candidate_labels, **kwargs):
+            raise UsageLimitExhausted("limit")
+
+    monkeypatch.setattr(hi, "ContrieverEmbedder", _FakeEmbedder)
+    type_vocab, relation_vocab = _vocabs(["entity", "vehicle", "car"])
+    with pytest.raises(UsageLimitExhausted):
+        induce_hierarchy(type_vocab, relation_vocab, _Exhausted(), triplets=[],
+                         config=HierarchyConfig(max_parallel_workers=1))
+
+
+def test_seed_alias_naming_another_seed_label_is_ignored_whatever_the_order(monkeypatch):
+    """Alias "x" of A also is the seed label X walked later: before the fix,
+    A adopted corpus "x" and X then resolved to the same node (a root that
+    already had a seed parent)."""
+    labels = ["x", "y"]
+    seed = [{"label": "A", "aliases": ["x"]}, {"label": "X"}]
+    result, _ = _run(labels, monkeypatch=monkeypatch, seed_roots=seed)
+    by_id = _by_id(labels, result)
+    roots = sorted(by_id[r] for r in result.hierarchy.roots)
+    assert "A" in roots and "x" in roots, roots
+    assert "x" not in {by_id[c] for c in result.hierarchy.parents}, "x must stay a seed root, not A's child"
+
+
+def test_seed_scalar_alias_is_one_alias_not_letters(monkeypatch, tmp_path):
+    from src.ontodisco.core.pipeline import flatten_seed_labels, load_seed_roots
+    (tmp_path / "base.yaml").write_text("seed_roots:\n  - label: Ato normativo\n", encoding="utf-8")
+    (tmp_path / "ext.yaml").write_text(
+        "extends: base.yaml\nattach:\n  - under: Ato normativo\n    aliases: norma\n", encoding="utf-8")
+    roots = load_seed_roots(tmp_path / "ext.yaml")
+    assert roots[0]["aliases"] == ["norma"]
+    assert "n" not in flatten_seed_labels(roots)
+
+    labels = ["norma", "y"]
+    result, _ = _run(labels, monkeypatch=monkeypatch, seed_roots=[{"label": "Ato normativo", "aliases": "norma"}])
+    by_id = _by_id(labels, result)
+    assert "norma" in [by_id[r] for r in result.hierarchy.roots], "scalar alias adopts the corpus type"
+    assert "Ato normativo" not in by_id.values()

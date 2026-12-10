@@ -1,0 +1,27 @@
+# Runtime dependencies of the pipeline (src/ontodisco) and its scripts.
+# Lower bounds are the versions this repository is tested with; numpy and
+# scikit-learn stay pinned because sklearn's HDBSCAN breaks on NumPy 2.5.5
+# (see scripts/tools/calibrate_embedding_thresholds.py).
+#
+#   pip install -r requirements.txt              # pipeline
+#   pip install -e .[dev]                        # + the package, tests, exporters, viewer
+#
+# Install torch from https://pytorch.org for a CUDA build; the default
+# wheel from PyPI is fine for CPU-only runs.
+#
+# Not a Python package: src/ontodisco/corpus/pdf_to_corpus.py calls poppler's `pdftotext`
+# (poppler-utils on Linux, `brew install poppler`, or Git for Windows/MSYS2).
+
+torch>=2.15
+transformers>=5.25
+safetensors>=0.8
+numpy==2.3.5
+scikit-learn==1.9.1
+openai>=3.63
+anthropic>=1.0          # provider: anthropic (configs/pt_aneel.yaml)
+httpx>=0.29
+tenacity>=9.2
+tqdm>=4.70
+PyYAML>=6.0
+python-dotenv>=1.2
+jsonschema>=4.20       # validação da saída normativa (src/ontodisco/normative/normativo.py)

@@ -1,0 +1,462 @@
+{
+ "schema_version": "fase7.v1",
+ "triplas": 23908,
+ "normativas": 2193,
+ "marcadas": 458,
+ "por_tipo": {
+  "condição": 197,
+  "prazo": 199,
+  "exceção": 137
+ },
+ "dispositivos_na_fila": 158,
+ "casos_relatorio": {
+  "18490": {
+   "esperado": "condição",
+   "marcado": [
+    "condição"
+   ],
+   "tripla": [
+    "consumidor",
+    "direito a",
+    "conexão gratuita"
+   ]
+  },
+  "17814": {
+   "esperado": "exceção",
+   "marcado": null,
+   "tripla": [
+    "ponto de conexão",
+    "localização padrão",
+    "limite da via pública com o imóvel onde estejam localizadas as instalações"
+   ]
+  },
+  "21342": {
+   "esperado": "prazo",
+   "marcado": [
+    "prazo"
+   ],
+   "tripla": [
+    "consumidor",
+    "pode solicitar",
+    "retorno à modalidade de faturamento convencional"
+   ]
+  }
+ },
+ "amostra_para_anotacao": [
+  {
+   "linha": 341,
+   "faltante": [
+    "prazo"
+   ],
+   "tripla": [
+    "distribuidora",
+    "deve comunicar ao usuário",
+    "aprovação do projeto de medição"
+   ],
+   "qualificadores": []
+  },
+  {
+   "linha": 350,
+   "faltante": [
+    "prazo"
+   ],
+   "tripla": [
+    "distribuidora",
+    "deve disponibilizar gratuitamente",
+    "porta para acesso remoto ao sistema de medição"
+   ],
+   "qualificadores": [
+    "destinatário"
+   ]
+  },
+  {
+   "linha": 363,
+   "faltante": [
+    "prazo"
+   ],
+   "tripla": [
+    "usuário",
+    "pode solicitar",
+    "inspeção do sistema de medição"
+   ],
+   "qualificadores": [
+    "condição"
+   ]
+  },
+  {
+   "linha": 364,
+   "faltante": [
+    "prazo"
+   ],
+   "tripla": [
+    "CCEE",
+    "pode solicitar",
+    "inspeção do sistema de medição"
+   ],
+   "qualificadores": [
+    "condição"
+   ]
+  },
+  {
+   "linha": 3146,
+   "faltante": [
+    "condição"
+   ],
+   "tripla": [
+    "distribuidora",
+    "pode acrescentar",
+    "outras informações na Carta de Indeferimento"
+   ],
+   "qualificadores": []
+  },
+  {
+   "linha": 3699,
+   "faltante": [
+    "prazo"
+   ],
+   "tripla": [
+    "ANEEL",
+    "responsável por estabelecer",
+    "data de referência dos dados da BDGD"
+   ],
+   "qualificadores": [
+    "aplicável a"
+   ]
+  },
+  {
+   "linha": 10694,
+   "faltante": [
+    "condição"
+   ],
+   "tripla": [
+    "reforma e/ou transformação que implica alteração do valor do bem",
+    "deve respeitar",
+    "depreciação acumulada por lançamento contábil"
+   ],
+   "qualificadores": []
+  },
+  {
+   "linha": 11160,
+   "faltante": [
+    "prazo"
+   ],
+   "tripla": [
+    "concessionária",
+    "obrigação",
+    "apresentar laudo posteriormente"
+   ],
+   "qualificadores": [
+    "observação"
+   ]
+  },
+  {
+   "linha": 17058,
+   "faltante": [
+    "condição"
+   ],
+   "tripla": [
+    "análise dos dados históricos",
+    "deve observar",
+    "risco hidrológico"
+   ],
+   "qualificadores": []
+  },
+  {
+   "linha": 17926,
+   "faltante": [
+    "condição"
+   ],
+   "tripla": [
+    "consumidor",
+    "deve instalar",
+    "sistemas de aterramento"
+   ],
+   "qualificadores": []
+  },
+  {
+   "linha": 18007,
+   "faltante": [
+    "condição"
+   ],
+   "tripla": [
+    "exportador",
+    "responsável por",
+    "instalações que constituem o ponto de conexão"
+   ],
+   "qualificadores": []
+  },
+  {
+   "linha": 18378,
+   "faltante": [
+    "exceção",
+    "prazo"
+   ],
+   "tripla": [
+    "consumidor e demais usuários",
+    "obrigação",
+    "autorizar a execução das obras pela distribuidora"
+   ],
+   "qualificadores": [
+    "fundamento"
+   ]
+  },
+  {
+   "linha": 18446,
+   "faltante": [
+    "exceção"
+   ],
+   "tripla": [
+    "consumidor e demais usuários",
+    "direito",
+    "postergação do início do faturamento pelo período de suspensão do prazo"
+   ],
+   "qualificadores": [
+    "condição",
+    "fundamento jurídico"
+   ]
+  },
+  {
+   "linha": 18511,
+   "faltante": [
+    "condição"
+   ],
+   "tripla": [
+    "distribuidora",
+    "obrigação",
+    "considerar o valor do orçamento exclusivo para atendimento da carga como encargo de responsabilidade da distribuidora"
+   ],
+   "qualificadores": [
+    "finalidade",
+    "fundamento legal",
+    "incluído por"
+   ]
+  },
+  {
+   "linha": 18695,
+   "faltante": [
+    "exceção",
+    "prazo"
+   ],
+   "tripla": [
+    "Administração Pública Direta",
+    "responsável pelo custeio de",
+    "obras realizadas a seu pedido"
+   ],
+   "qualificadores": [
+    "fundamento"
+   ]
+  },
+  {
+   "linha": 19385,
+   "faltante": [
+    "condição"
+   ],
+   "tripla": [
+    "distribuidora",
+    "pode interromper",
+    "benefício tarifário voluntário com validade indeterminada"
+   ],
+   "qualificadores": [
+    "antecedência mínima de informação ao consumidor"
+   ]
+  },
+  {
+   "linha": 19508,
+   "faltante": [
+    "condição"
+   ],
+   "tripla": [
+    "distribuidora",
+    "obrigação quando a inspeção não é no local",
+    "informar por escrito local, data e horário da inspeção"
+   ],
+   "qualificadores": [
+    "antecedência mínima"
+   ]
+  },
+  {
+   "linha": 19684,
+   "faltante": [
+    "exceção"
+   ],
+   "tripla": [
+    "distribuidora",
+    "obrigação",
+    "faturar consumidor e demais usuários mensalmente"
+   ],
+   "qualificadores": [
+    "base normativa"
+   ]
+  },
+  {
+   "linha": 19728,
+   "faltante": [
+    "condição"
+   ],
+   "tripla": [
+    "consumidor",
+    "pode optar por",
+    "faturamento com aplicação da tarifa do grupo B"
+   ],
+   "qualificadores": [
+    "aplicável a",
+    "base normativa"
+   ]
+  },
+  {
+   "linha": 19898,
+   "faltante": [
+    "condição"
+   ],
+   "tripla": [
+    "distribuidora",
+    "deve informar na fatura",
+    "motivo do faturamento pela média"
+   ],
+   "qualificadores": []
+  },
+  {
+   "linha": 20423,
+   "faltante": [
+    "condição"
+   ],
+   "tripla": [
+    "distribuidora",
+    "obrigação",
+    "responder a demanda por canal previamente escolhido pelo consumidor"
+   ],
+   "qualificadores": [
+    "observância"
+   ]
+  },
+  {
+   "linha": 20506,
+   "faltante": [
+    "condição",
+    "exceção"
+   ],
+   "tripla": [
+    "atendimento",
+    "deve informar no início",
+    "número de protocolo"
+   ],
+   "qualificadores": [
+    "fundamento"
+   ]
+  },
+  {
+   "linha": 20578,
+   "faltante": [
+    "condição"
+   ],
+   "tripla": [
+    "consumidor",
+    "direito",
+    "atendimento em tensão adequada"
+   ],
+   "qualificadores": [
+    "base legal"
+   ]
+  },
+  {
+   "linha": 20717,
+   "faltante": [
+    "condição"
+   ],
+   "tripla": [
+    "poder público municipal",
+    "responsável por",
+    "implantação das instalações de iluminação pública"
+   ],
+   "qualificadores": []
+  },
+  {
+   "linha": 20765,
+   "faltante": [
+    "prazo"
+   ],
+   "tripla": [
+    "distribuidora",
+    "deve armazenar",
+    "referência da fatura em que foi realizada a compensação"
+   ],
+   "qualificadores": []
+  },
+  {
+   "linha": 20973,
+   "faltante": [
+    "condição"
+   ],
+   "tripla": [
+    "poder público distrital",
+    "deve encaminhar à distribuidora local",
+    "ato que classifica a Reurb como de interesse social"
+   ],
+   "qualificadores": [
+    "contexto"
+   ]
+  },
+  {
+   "linha": 20974,
+   "faltante": [
+    "condição"
+   ],
+   "tripla": [
+    "poder público municipal",
+    "deve encaminhar à distribuidora local",
+    "levantamento planialtimétrico e cadastral"
+   ],
+   "qualificadores": [
+    "requisito",
+    "formato",
+    "subscrito por",
+    "acompanhado de",
+    "acompanhado de"
+   ]
+  },
+  {
+   "linha": 20995,
+   "faltante": [
+    "exceção",
+    "prazo"
+   ],
+   "tripla": [
+    "distribuidora",
+    "deve arcar com",
+    "custo adicional de obras com dimensões maiores do que as necessárias"
+   ],
+   "qualificadores": [
+    "condição"
+   ]
+  },
+  {
+   "linha": 22351,
+   "faltante": [
+    "condição"
+   ],
+   "tripla": [
+    "distribuidora",
+    "deve observar",
+    "Despacho nº 92, de 14 de janeiro de 2020"
+   ],
+   "qualificadores": [
+    "aplicável a"
+   ]
+  },
+  {
+   "linha": 22471,
+   "faltante": [
+    "condição"
+   ],
+   "tripla": [
+    "distribuidora",
+    "obrigação",
+    "campanha de divulgação"
+   ],
+   "qualificadores": [
+    "período",
+    "fundamento legal"
+   ]
+  }
+ ]
+}

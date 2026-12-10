@@ -1,0 +1,3 @@
+### Provision
+"Text" is divided into provisions (article, paragraph, item). Each provision starts on its own line with a marker [[D1]], [[D2]], … The markers are not part of the text: never use them in a subject, object, type or qualifier.
+In every triplet add the field "dispositivo" with the label of the marker of the provision that states the fact, without brackets: {"subject":…,"dispositivo":"D2"}. When a fact joins two provisions (e.g. the head of an article and one of its items), use the provision holding the fact's main verb.
