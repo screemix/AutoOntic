@@ -83,6 +83,7 @@ class LLMTripletExtractor:
         "Qwen/Qwen3-32B": {"input": 0.05, "output": 0.2},
         "openai/gpt-oss-120b": {"input": 0.05, "output": 0.2},
         "Qwen/Qwen3-Next-80B-A3B-Instruct": {"input": 0.05, "output": 0.2},  # configs/qwen.yaml, same AIRI-gateway placeholder rate as the other AIRI-served models above
+        "Qwen/Qwen3.8-Flash-Next-FP8": {"input": 0.05, "output": 0.2},  # configs/musique_qwen38flash.yaml -- AIRI-gateway PLACEHOLDER rate, same as the other AIRI-served models above; adjust if the gateway's real rate differs. Without an entry at all every cost/token report for the run silently reads $0.000.
         "openai/gpt-4o": {"input": 2.5, "output": 10},  # OpenRouter slug for the judge model -- same real per-token rate as "gpt-4o" above
         "openai/gpt-4o-mini": {"input": 0.15, "output": 0.6},  # OpenRouter slug; same rate as "gpt-4o-mini". Without
                                                                 # this entry the price lookup falls back to 0 and every
@@ -101,6 +102,7 @@ class LLMTripletExtractor:
         save_messages: bool = False,
         *,
         language: str = "en",
+        extra_body: Optional[dict] = None,
     ):
         """
         Initialize the LLMTripletExtractor.
@@ -110,6 +112,12 @@ class LLMTripletExtractor:
             system_prompt_paths: Dictionary mapping prompt types to file paths
             model: Name of the OpenAI model to use
             language: Preferred language for bundled prompts
+            extra_body: Optional vendor-specific fields merged into every
+                chat.completions.create() call (the OpenAI client's extra_body
+                parameter) -- e.g. {"reasoning": {"enabled": False}} to switch
+                off a Qwen3 hybrid model's thinking mode (vLLM/AIRI convention,
+                same switch as static_demo/backend/pipeline.py). None (default)
+                sends no extra_body, i.e. provider-default behavior.
         """
         if proxy:
             http_client = httpx.Client(proxy=proxy)
@@ -149,6 +157,7 @@ class LLMTripletExtractor:
         # callers can lose updates without this lock.
         self._token_lock = threading.Lock()
         self.save_messages = save_messages
+        self.extra_body = dict(extra_body) if extra_body else None
         self._refine_attempt = 0
         self._prev_error = None  # store previous exception
         self.MAX_ATTEMPTS = max_attempts
@@ -222,7 +231,8 @@ class LLMTripletExtractor:
             messages = self.messages
 
         response = self.client.chat.completions.create(
-            model=self.model, messages=messages, temperature=0
+            model=self.model, messages=messages, temperature=0,
+            extra_body=self.extra_body,
         )
         with self._token_lock:
             self.completion_tokens_num += response.usage.completion_tokens

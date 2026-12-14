@@ -107,6 +107,13 @@ class LLMConfig:
     proxy_key_env: Optional[str] = None      # optional: env var holding an HTTP(S) proxy URL, routed
                                               # through httpx.Client(proxy=...)
                                               # None (default) means no proxy -- direct connection
+    extra_body: Optional[dict] = None        # optional: vendor-specific fields merged into every
+                                              # chat.completions.create() call (the OpenAI client's
+                                              # extra_body) -- e.g. {"reasoning": {"enabled": False}}
+                                              # to switch off a Qwen3 hybrid model's thinking mode
+                                              # (vLLM/AIRI convention, same switch as
+                                              # static_demo/backend/pipeline.py). None (default)
+                                              # sends no extra_body.
 
 
 @dataclass
@@ -373,7 +380,7 @@ def run_pipeline(config: PipelineConfig, *, resume: bool = False) -> OntoDiscoRe
         )
     llm_extractor = LLMTripletExtractor(
         api_key=api_key, model=config.llm.model, base_url=config.llm.base_url, proxy=proxy,
-        language=config.language,
+        language=config.language, extra_body=config.llm.extra_body,
     )
 
     triplets = load_triplets(config.input_path)

@@ -1,0 +1,100 @@
+# configs/musique_qwen38flash.yaml
+#
+# Config for the MuSiQue-200 corpus -- clone of configs/default.yaml with only
+# corpus_id / input_path / language / llm changed. Covers extraction
+# (scripts/musique/extract_triplets.py -> input_path) and all five orchestrated
+# steps of src/ontodisco/pipeline.py: Relation Canonicalization, Type
+# Canonicalization, Hierarchy Induction, Entity Deduplication, Constraint
+# Induction.
+#
+# LLM: Qwen/Qwen3.8-Flash-Next-FP8 on the AIRI inference gateway, with the
+# model's hybrid "thinking" mode DISABLED via llm.extra_body -- reasoning
+# tokens would only add latency and cost to these strict-JSON extraction /
+# dedup / constraint tasks. This is the vLLM/AIRI request-body switch used
+# elsewhere in the repo (static_demo/backend/pipeline.py); the /no_think
+# prompt hack inside LLMTripletExtractor.get_completion() applies to
+# Qwen3-32B only, so extra_body is the correct mechanism here.
+
+corpus_id: "musique_200"
+input_path: "./data/musique_initial_triplets.jsonl"   # JSONL file, one raw triplet dict per line -- produced by
+                                                # scripts/musique/extract_triplets.py from
+                                                # datasets/musique_200_test_preprocessed.json (the pre-extraction
+                                                # paragraph corpus; see that script's module docstring)
+language: "en"                                 # MuSiQue paragraphs are English; en prompts (same as the default).
+output_dir: "./output"
+
+# ── LLM client ────────────────────────────────────────────────────────────────
+llm:
+  model: "Qwen/Qwen3.8-Flash-Next-FP8"
+  api_key_env: "AIRI_KEY"       # name of the env var holding the key -- never put the key itself here
+  base_url: "https://inference.airi.net/v1"
+  proxy_key_env: null            # optional: name of an env var holding an HTTP(S) proxy URL, used for
+                                  # every LLM call this pipeline makes (extraction + all 5 steps); null
+                                  # (default) means no proxy -- a direct connection to base_url
+  extra_body:                    # merged into EVERY chat.completions.create() call as the OpenAI
+                                  # client's extra_body -- vendor-specific request fields with no typed
+                                  # parameter here. null / absent = no extra_body, provider defaults.
+    reasoning:
+      enabled: false             # turn OFF the model's hybrid thinking mode (vLLM/AIRI convention,
+                                  # same switch as static_demo/backend/pipeline.py)
+
+# ── Embedding client ──────────────────────────────────────────────────────────
+embedding:
+  contriever_model: "facebook/contriever"
+  device: null                        # "cuda" | "cpu" | null (auto)
+  embed_batch_size: 64
+
+# ── Relation Canonicalization ─────────────────────────────────────────────────
+# Candidate clustering is HDBSCAN (dedup_base.cluster_hdbscan) over the full
+# pairwise cosine-distance matrix -- similarity_threshold sets HDBSCAN's
+# cluster_selection_epsilon. max_merge_rounds: embed->cluster->LLM-verify
+# passes (dedup_base.deduplicate_with_rounds), stopping early once a round
+# produces no further reduction in the canonical relation count.
+relation_canonicalization:
+  similarity_threshold: 0.75
+  max_merge_rounds: 20
+  max_parallel_workers: 8      # thread pool size for concurrent LLM cluster verification
+  max_cluster_size: 40         # clusters over this size are split into sub-batches + stitched back
+                                # together, instead of one oversized (slow, truncation-prone) LLM call
+
+# ── Type Canonicalization ─────────────────────────────────────────────────────
+type_canonicalization:
+  hac_threshold: 0.75          # HDBSCAN cluster_selection_epsilon = 1 - this (name kept for compatibility)
+  relation_context_top_k: 5
+  max_merge_rounds: 20          # same convergence loop as relation_canonicalization above
+  max_parallel_workers: 8
+  max_cluster_size: 40
+
+# ── Hierarchy Induction ───────────────────────────────────────────────────────
+hierarchy:
+  relation_signature_weighting: "ppmi"
+  weeds_containment_threshold: 0.75
+  priority_band_tolerance: 10  # nodes within this many in-degree units of a band's top score share it
+  seed_roots: []              # e.g. ["Endurant", "Perdurant", "Quality", "Abstract"] for a DOLCE-seeded run
+  candidate_batch_size: 30      # cap on a level's size AND the trigger threshold for regrouping it
+  max_regroup_input: 90
+  max_regroup_rounds: 3
+  label_collision_threshold: 0.90
+  max_child_claim_share: 0.6
+  max_depth: null                # null (YAML) / None (Python) means uncapped -- see hierarchy_induction.HierarchyConfig
+  embed_batch_size: 64
+  context_max_examples: 10      # real corpus entity examples shown per type
+  context_max_subclasses: 5     # already-placed subclasses shown per type
+  max_parallel_workers: 8      # thread pool size for band 2+ (band 1 always runs sequentially)
+
+# ── Entity Deduplication + Class Assignment ───────────────────────────────────
+# Candidates are partitioned by shared immediate parent in the TypeHierarchy
+# first, then clustered with HDBSCAN within each partition.
+entity_canonicalization:
+  similarity_threshold: 0.85
+  max_merge_rounds: 5
+  max_parallel_workers: 8      # thread pool size for concurrent LLM cluster verification
+  max_cluster_size: 40
+
+# ── Domain/Range Constraint Induction ─────────────────────────────────────────
+# Confidence (PCA-style) thresholds applied once, at the very end, to the
+# direction-corrected, hierarchy-generalized (domain, range) pairs.
+constraints:
+  hard_threshold: 0.90
+  soft_threshold: 0.50
+  hint_threshold: 0.20

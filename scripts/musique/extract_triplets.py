@@ -44,14 +44,14 @@ Usage:
     python -m scripts.musique.extract_triplets \
         --input datasets/musique_200_test_preprocessed.json \
         --output data/musique_initial_triplets.jsonl \
-        --config configs/default.yaml \
+        --config configs/musique_qwen38flash.yaml \
         --limit 2
 
     # Full run (all 200 questions)
     python -m scripts.musique.extract_triplets \
         --input datasets/musique_200_test_preprocessed.json \
         --output data/musique_initial_triplets.jsonl \
-        --config configs/default.yaml
+        --config configs/musique_qwen38flash.yaml
 """
 
 from __future__ import annotations
@@ -169,16 +169,16 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--input", default="datasets/musique_200_test_preprocessed.json")
     parser.add_argument("--output", default="data/musique_initial_triplets.jsonl",
-                        help="Raw triplets JSONL -- the default matches configs/default.yaml's "
+                        help="Raw triplets JSONL -- the default matches configs/musique_qwen38flash.yaml's "
                              "input_path and scripts/musique_qa_eval/run_qa_eval.py's --triplets.")
-    parser.add_argument("--config", default="configs/default.yaml",
+    parser.add_argument("--config", default="configs/musique_qwen38flash.yaml",
                         help="Pipeline YAML config to read the LLM client settings from "
-                             "(model / api_key_env / base_url / proxy_key_env).")
+                             "(model / api_key_env / base_url / proxy_key_env / extra_body).")
     parser.add_argument("--max-workers", type=int, default=4)
     parser.add_argument("--limit", type=int, default=None,
                         help="Only process the first N QUESTIONS (samples, ~20 paragraphs each) "
                              "-- worth sanity-checking on a small slice before the full ~4k-chunk run.")
-    parser.add_argument("--ru", action="store_true",
+    parser.add_argument("--en", action="store_true",
                         help="Use Russian prompts regardless of the config language.")
     args = parser.parse_args()
 
@@ -204,7 +204,8 @@ def main():
         if ext is None:
             ext = LLMTripletExtractor(api_key=api_key, model=config.llm.model,
                                        base_url=config.llm.base_url, proxy=proxy,
-                                       language=language)
+                                       language=language,
+                                       extra_body=config.llm.extra_body)
             thread_local.extractor = ext
             with extractors_lock:
                 all_extractors.append(ext)
