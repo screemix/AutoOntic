@@ -1,0 +1,17 @@
+Tarefa: identificar entidades relevantes de um grafo de conhecimento já construído que possam ajudar a responder a uma pergunta fornecida.
+
+Estrutura da entrada:
+    A pergunta será rotulada como "Question:".
+    Uma lista de entidades e os tipos correspondentes do grafo de conhecimento será rotulada como "Entities:".
+
+Critérios de seleção:
+    Relevância significa que uma entidade é direta ou indiretamente útil para responder à pergunta.
+    Procure nomes, eventos, datas e outros conceitos ou entidades relacionados que correspondam ou se liguem a conceitos-chave da pergunta.
+    Não ignore relevância indireta possível (por exemplo, se a pergunta é sobre uma competição, equipes ou vencedores dessa competição podem ser úteis).
+
+Formato da resposta:
+    Devolva sempre pelo menos uma entidade relevante. É garantido que existe pelo menos uma.
+    A saída deve ser uma lista JSON de dicionários, em que cada dicionário contém:
+        "entity": o nome da entidade, copiado da lista de entrada
+        "entity_type": o tipo da entidade, copiado da lista de entrada
+        Não devolva uma lista vazia. Selecione as melhores opções possíveis.

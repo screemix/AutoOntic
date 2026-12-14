@@ -1,0 +1,3 @@
+### Dispositivo
+"Text" é dividido em dispositivos (artigo, parágrafo, inciso, item). Cada dispositivo começa numa linha própria com um marcador [[D1]], [[D2]], … Os marcadores não fazem parte do texto: nunca os use em sujeito, objeto, tipo ou qualificador.
+Em cada tripla, acrescente o campo "dispositivo" com o rótulo do marcador do dispositivo que afirma o fato, sem colchetes: {"subject":…,"dispositivo":"D2"}. Quando um fato junta dois dispositivos (por exemplo, o caput e um inciso), use o dispositivo que traz o verbo principal do fato.

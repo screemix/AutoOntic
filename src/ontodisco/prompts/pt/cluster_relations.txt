@@ -1,0 +1,17 @@
+Você é um engenheiro de ontologias. Abaixo há um grupo de rótulos de relação agrupados por similaridade semântica.
+
+Sua tarefa:
+1. Decidir se TODOS os rótulos referem a MESMA relação conceitual.
+2. Se sim: escolher o MELHOR rótulo canônico (o mais específico e o mais comum na área), em português, no lema, curto e reutilizável.
+3. Se não: dividir o grupo em subgrupos de rótulos que DE FATO referem a mesma relação e, para cada subgrupo, dar um rótulo canônico em português.
+
+Os valores de "canonical_label" devem estar em português. As chaves JSON e os valores
+"merge" e "split" permanecem como abaixo. Os membros devem ser os rótulos de entrada, sem alteração.
+
+Devolva APENAS JSON válido (sem explicação, sem markdown), neste formato:
+
+Se fundir tudo numa única relação:
+{"decision": "merge", "groups": [{"canonical_label": "...", "members": ["...", ...]}]}
+
+Se separar em várias relações:
+{"decision": "split", "groups": [{"canonical_label": "...", "members": ["...", ...]}, ...]}

@@ -1,0 +1,92 @@
+{
+ "dev_fase4": {
+  "triplas_path": "output/eval/dev_fase4/triplets.jsonl",
+  "triplas": 267,
+  "um_dispositivo": {
+   "n": 267,
+   "pct": 100.0,
+   "origem": {
+    "llm": 267
+   }
+  },
+  "offsets_de_janela": {
+   "n": 0,
+   "pct": 0.0
+  },
+  "rotulos_prazo": {
+   "distintos": 2,
+   "rotulos": [
+    "inicio do prazo",
+    "prazo"
+   ]
+  },
+  "qualificadores_vigencia": 1,
+  "cobertura_gatilhos": {
+   "triplas_deonticas": 184,
+   "atribuidas_a_um_dispositivo": 184,
+   "pares": 50,
+   "cobertos": 39,
+   "pct": 78.0,
+   "por_tipo": {
+    "condição": {
+     "pares": 17,
+     "cobertos": 13,
+     "pct": 76.47
+    },
+    "exceção": {
+     "pares": 9,
+     "cobertos": 8,
+     "pct": 88.89
+    },
+    "prazo": {
+     "pares": 18,
+     "cobertos": 13,
+     "pct": 72.22
+    },
+    "início": {
+     "pares": 6,
+     "cobertos": 5,
+     "pct": 83.33
+    }
+   }
+  },
+  "normativo": {
+   "triplas": 267,
+   "qualificadores": 365,
+   "fora_vocabulario": 0,
+   "pct_fora_vocabulario": 0.0,
+   "tipos_enunciado": {
+    "definição": 11,
+    "fato": 63,
+    "revogação": 3,
+    "proibição": 32,
+    "obrigação": 116,
+    "permissão": 35,
+    "alteração": 7
+   },
+   "rotulos_fora": {}
+  },
+  "custo": {
+   "usd": 0.6965,
+   "prompt": 91042,
+   "completion": 50039,
+   "janelas": 12,
+   "saida_por_janela": {
+    "p50": 4644,
+    "p90": 7675,
+    "max_p99": 9103
+   }
+  },
+  "qualificadores_por_rotulo": {
+   "condição": 181,
+   "exceção": 44,
+   "modalidade": 32,
+   "base normativa": 28,
+   "destinatário": 24,
+   "início do prazo": 21,
+   "prazo": 20,
+   "nova redação de": 14,
+   "vigência início": 1
+  }
+ }
+}

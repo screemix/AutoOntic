@@ -1,0 +1,93 @@
+{
+ "schema_version": "d06.v1",
+ "custo_usd": 2.2521,
+ "chunks": "data/pilot/chunks.jsonl",
+ "modos": {
+  "legacy_marcado (fase 1)": {
+   "rodadas": [
+    "output/eval/dev_fase1/triplets.jsonl",
+    "output/eval/d06/dev_fase1_r2/triplets.jsonl",
+    "output/eval/d06/dev_fase1_r3/triplets.jsonl"
+   ],
+   "triplas": [
+    449,
+    466,
+    426
+   ],
+   "triplas_media": 447,
+   "triplas_amplitude": [
+    426,
+    466
+   ],
+   "cobertura_pct": [
+    39.13,
+    62.96,
+    53.33
+   ],
+   "cobertura_media": 51.8,
+   "cobertura_amplitude": [
+    39.13,
+    62.96
+   ],
+   "pares_cobertos": [
+    [
+     18,
+     46
+    ],
+    [
+     34,
+     54
+    ],
+    [
+     24,
+     45
+    ]
+   ]
+  },
+  "normativo (fase 4)": {
+   "rodadas": [
+    "output/eval/dev_fase4/triplets.jsonl",
+    "output/eval/d06/dev_fase4_r2/triplets.jsonl",
+    "output/eval/d06/dev_fase4_r3/triplets.jsonl"
+   ],
+   "triplas": [
+    267,
+    274,
+    269
+   ],
+   "triplas_media": 270,
+   "triplas_amplitude": [
+    267,
+    274
+   ],
+   "cobertura_pct": [
+    78.0,
+    74.47,
+    76.6
+   ],
+   "cobertura_media": 76.4,
+   "cobertura_amplitude": [
+    74.47,
+    78.0
+   ],
+   "pares_cobertos": [
+    [
+     39,
+     50
+    ],
+    [
+     35,
+     47
+    ],
+    [
+     36,
+     47
+    ]
+   ]
+  }
+ },
+ "leitura": {
+  "triplas": "efeito do modo fora do ruído",
+  "cobertura": "efeito do modo fora do ruído"
+ }
+}

@@ -1,0 +1,15 @@
+# Extras for the tests, the RDF/Cypher exporters and the Streamlit viewer
+# (apps/webapp), on top of requirements.txt. Parsers run locally, without Neo4j.
+#
+#   pip install -e .[dev]                                       # both files + the package
+#   pip install -r requirements.txt -r requirements-dev.txt     # without installing it
+#
+# pyproject.toml reads this file for the `dev` extra: requirement lines only,
+# no -r/-c options and no inline comments.
+pytest>=8
+rdflib>=7,<8
+antlr4-cypher==0.1.2
+streamlit>=1.30
+pandas>=2
+pyvis>=0.3
+networkx>=3

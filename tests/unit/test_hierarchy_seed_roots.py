@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import threading
 
-from src.ontodisco.hierarchy_induction import (
+from src.ontodisco.hierarchy.hierarchy_induction import (
     HierarchyEdge, SynthesizedType, _Node, _apply_seed_roots, _node_context, _resolve_or_mint_parent,
 )
 

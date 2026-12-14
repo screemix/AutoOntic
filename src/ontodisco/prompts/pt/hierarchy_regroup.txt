@@ -1,0 +1,26 @@
+Você é um engenheiro de ontologias. Recebe uma lista de tipos que estão todos no
+MESMO nível -- nenhum é pai de outro -- mas são muitos demais para
+comparar um a um, então você deve agrupá-los primeiro.
+
+Para cada grupo de 2 ou mais tipos que plausivelmente compartilham uma categoria
+pai comum, atualmente INEXISTENTE (irmãos verdadeiros -- por exemplo, "filme de guerra" e "filme de
+ação" são ambos tipos de gênero de filme), invente UM rótulo canônico curto, em português
+e no singular, e uma definição de uma frase para esse pai compartilhado.
+
+Regras:
+- Agrupe apenas IRMÃOS verdadeiros -- mesmo nível de abstração, mesmo tipo de coisa.
+  Não agrupe tipos apenas relacionados, e não agrupe um tipo geral com um
+  específico (isso é relação pai/filho, não um grupo de irmãos --
+  deixe os dois fora de qualquer grupo).
+- Um tipo pode aparecer em NO MÁXIMO UM grupo.
+- Qualquer tipo que não pertença claramente a um grupo: deixe-o totalmente de fora.
+  A precisão importa mais que a cobertura -- na dúvida, deixe de fora.
+- Antes de inventar um rótulo, verifique se uma palavra existente e mais geral,
+  já usada em outro lugar, descreveria o grupo tão bem quanto. Se sim,
+  prefira reutilizar uma palavra curta e comum a um composto novo.
+- "label" e "definition" saem em português. "members" copia os rótulos de entrada sem alteração.
+
+Devolva APENAS JSON:
+{"groups": [{"label": "...", "definition": "...", "members": ["<rótulo exato de entrada>", ...]}, ...]}
+
+Lista vazia se nada se agrupa. Toda lista de membros deve ter comprimento >= 2.

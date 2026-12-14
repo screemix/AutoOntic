@@ -1,0 +1,98 @@
+# Portuguese ontology induction over ANEEL regulation (PRODIST, PRORET, RENs).
+#
+# Same as configs/pt_aneel/pt.yaml except the seed (configs/seeds/aneel_pt.yaml, a
+# domain extension of the Portuguese DOLCE seed) and the corpus paths.
+# Build the corpus with src/ontodisco/corpus/pdf_to_corpus.py, then extract triplets.
+# Candidate thresholds from calibration-pool HDBSCAN pair metrics:
+#   python -m scripts.tools.calibrate_embedding_thresholds --config configs/pt_aneel/pt.yaml
+# Relations/types: maximize micro candidate-pair F1 (0.90 / 0.80).
+# Entities: maximize gold-pair recall on calibration, ties by fewer candidate
+# pairs; freeze before holdout. Holdout recovers 8/8 gold pairs (110
+# candidates) at 0.63. Held-out F1 is 0.681 (relations) and 0.538 (types).
+# Same probe, mean pooling, no prefix, scikit-learn 1.9.1 / NumPy 2.3.5:
+#   paraphrase-multilingual-mpnet-base-v2: relations F1 0.811, types F1 0.560,
+#     entities 8/8 with 110 candidates (not fewer).
+#   PORTULAN/serafim-335m-portuguese-pt-sentence-encoder: relations F1 0.850,
+#     types F1 0.483 (worse), entities 8/8 only after falling back to 0.59
+#     (80 candidates; the calibration pick 0.79 recovered 6/8).
+# Neither replaces mcontriever: a switch needs 8/8 entities with fewer than
+# 110 candidates and relation/type F1 no worse than 0.681 / 0.538.
+# Small curated pools before LLM verification, not end-to-end quality.
+#
+# ANEEL-domain probe (tests/fixtures/pt_aneel_embedding_probe.json: acronym
+# <-> expansion, inverse relations, hard negatives like TUSD/TUST, DEC/FEC):
+#   python -m scripts.tools.calibrate_embedding_thresholds --config configs/pt_aneel/pt_aneel.yaml \
+#     --probe tests/fixtures/pt_aneel_embedding_probe.json --model <ids...>
+# Holdout F1 relations / types, entities gold pairs (candidates):
+#   mcontriever           0.080 / 0.092, 9/10 (111) at 0.55
+#   BAAI/bge-m3           0.182 / 0.231, 7/10 (69)  fallback 0.59
+#   multilingual-e5-l-ins 0.100 / 0.286, 10/10 (121) fallback 0.59
+#   Qwen3-Embedding-0.6B  0.170 / 0.170, 10/10 (121) fallback 0.59
+# Every encoder is weak on this vocabulary; mcontriever is the weakest on
+# relations/types, but no model wins all three tracks, so it is kept.
+# Thresholds below are still the pt.yaml calibration, not the ANEEL picks.
+
+corpus_id: pt_aneel
+input_path: data/processed/pt_aneel/triplets.jsonl
+output_dir: output/runs/pt_aneel
+
+language: pt
+
+llm:
+  provider: claude_cli # Claude CLI (`claude -p`): uses the `claude login` account, no API key
+  model: claude-sonnet-5-5 # cheaper: claude-sonnet-5-5 or claude-haiku-5-5
+  # cli_path: C:\path\to\claude.exe # optional if `claude` is on PATH or CLAUDE_CODE_EXECPATH is set
+
+embedding:
+  contriever_model: facebook/mcontriever
+  device: null
+  embed_batch_size: 64
+
+extraction:
+  max_chars: 6000
+  overlap_chars: 400
+  max_parallel_workers: 6 # windows in flight; lower if the provider throttles
+
+relation_canonicalization:
+  similarity_threshold: 0.90
+  min_round_reduction: 0.01
+  max_parallel_workers: 12 # concurrent claude -p calls; back to 8 on rate limits
+
+type_canonicalization:
+  hac_threshold: 0.80
+  min_round_reduction: 0.01
+  max_parallel_workers: 12
+
+entity_canonicalization:
+  similarity_threshold: 0.63
+  min_round_reduction: 0.01
+  max_parallel_workers: 12
+  max_merge_rounds: 3 # rounds 3-5 merged <1% each on the ANEEL run
+
+hierarchy:
+  seed_roots_path: configs/seeds/aneel_pt.yaml
+  # Ordem das bandas: perfis PPMI de relações, sem embedding (o mcontriever não interfere).
+  relation_signature_weighting: ppmi
+  weeds_containment_threshold: 0.75
+  priority_band_tolerance: 10      # run_1: bandas pequenas ~26 s/nó vs 32 s/nó na grande; não é gargalo
+  # run_1 (corte 30): 254 avisos "regroup made no progress", todos com níveis de 31 a 37
+  # candidatos, cada um uma chamada de regroup desperdiçada. O regroup da raiz também
+  # embrulhou Endurante/Perdurante em "construto de modelagem > entidade".
+  # Com 40, nenhum desses níveis dispara regroup.
+  candidate_batch_size: 40
+  max_regroup_input: 90            # >= 2x candidate_batch_size
+  max_regroup_rounds: 3
+  # Único uso de embedding na hierarquia. Probe ANEEL com mcontriever: a 0.90 só 5% dos
+  # sinônimos passam e entram quase-gêmeos ("UC" x "titular da UC" = 0.919); 0.95 não perde sinônimo.
+  label_collision_threshold: 0.95
+  max_child_claim_share: 0.6
+  min_type_support: 1              # 24% dos tipos têm suporte 1: termos técnicos legítimos
+  # A semente aneel_pt.yaml tem 11 níveis; o padrão implícito 15 deixa ~2-4 passos de rota.
+  max_depth: 20
+  embed_batch_size: 64
+  context_max_examples: 10         # contexto por exemplos reais do corpus (não há context_top_k)
+  context_max_subclasses: 5
+  # claude_cli abre um processo por chamada; mesmo valor da canonização (etapas não se sobrepõem).
+  # Voltar para 8 nas quatro seções se aparecer 429/timeout.
+  max_parallel_workers: 12
+  progress_slice_size: 50

@@ -1,0 +1,745 @@
+# configs/seeds/aneel_pt.yaml
+#
+# Semente de domínio para a regulação da distribuição de energia elétrica:
+# Resoluções Normativas da ANEEL (REN), módulos do PRODIST e submódulos do
+# PRORET (regulação tarifária). Estende a árvore DOLCE em português
+# (dolce_pt.yaml) e pendura as classes do domínio sob as categorias DOLCE
+# correspondentes, com `attach`.
+#
+# Fontes das definições: Glossário do PRODIST Módulo 1 (seção 2), REN
+# 1000/2021 Art. 2º e os submódulos do PRORET citados em cada classe. O
+# comentário acima de cada classe aponta a origem.
+#
+# Como a semente encaixa nos tipos extraídos:
+# - O encaixe é por rótulo normalizado, com recuo para a chave morfológica do
+#   português (plural e acentos) quando há um único candidato. Por isso os
+#   rótulos ficam no singular e, sempre que possível, na grafia que o LLM já
+#   usa como tipo no corpus (ex.: "Interrupção", "Sistema de distribuição"):
+#   o tipo do corpus é adotado e fixado nesta posição, com seus descendentes.
+# - A descrição só chega ao LLM quando o rótulo NÃO existe no corpus (nó
+#   novo). Para rótulos adotados ela serve de documentação.
+# - Siglas e instituições (ANEEL, ONS, DEC, TUSD...) são indivíduos, não
+#   classes: aparecem nas descrições para orientar o LLM, não como rótulos.
+#
+# Limitações conhecidas (só resolvidas em código, não aqui):
+# - Sinônimos com tipo próprio no corpus não se unificam pela semente
+#   ("dispositivo legal" x "Dispositivo normativo", "empresa distribuidora"
+#   x "Distribuidora"); a pista fica só na descrição.
+# - A indução pode criar um pai sintetizado acima das raízes DOLCE (no run de
+#   dez/2026: "construto de modelagem > entidade").
+
+extends: dolce_pt.yaml
+
+attach:
+  - under: Agente social
+    children:
+      - label: Agente
+        description: >-
+          Quem atua numa relação regulada, identificado pelo papel que
+          exerce (distribuidora, consumidor, usuário). Para a forma
+          organizacional (empresa, órgão público), prefira Organização.
+        children:
+          # PRODIST M1 2.x "Agente regulado do setor elétrico"
+          - label: Agente do setor elétrico
+            description: >-
+              Pessoa jurídica ou física que atua no setor elétrico sob regulação
+              da ANEEL, por outorga ou por relação de consumo. Também chamado de
+              agente regulado. Exemplos: uma distribuidora, uma transmissora, um
+              consumidor.
+            children:
+              # PRODIST M1 "Distribuidora"; PRORET M8 (permissionárias)
+              - label: Distribuidora
+                description: >-
+                  Concessionária ou permissionária do serviço público de
+                  distribuição de energia elétrica numa área de concessão.
+                  Também chamada de agente de distribuição, empresa
+                  distribuidora ou acessada.
+              # PRODIST M1 "Concessionária ou agente de transmissão"
+              - label: Transmissora
+                description: >-
+                  Concessionária de transmissão de energia elétrica, detentora de
+                  instalações da Rede Básica ou de Demais Instalações de
+                  Transmissão (DIT). Remunerada pela Receita Anual Permitida (RAP).
+              # PRODIST M1 "Autoprodutor", "Produtor Independente de Energia"
+              - label: Agente de geração
+                description: >-
+                  Titular de concessão, permissão ou autorização para explorar
+                  central geradora, inclusive de sistema de armazenamento. Inclui
+                  autoprodutor, produtor independente de energia (PIE) e
+                  cogerador.
+              # REN 1000 Art. 2º "usuário"; PRODIST M1 "Acessante"
+              - label: Usuário
+                description: >-
+                  Quem se conecta ao sistema de distribuição: consumidor, central
+                  geradora, outra distribuidora ou agente importador/exportador.
+                  No PRODIST é chamado de acessante.
+                children:
+                  # REN 1000 Art. 2º; PRODIST M1 "Consumidor"
+                  - label: Consumidor
+                    description: >-
+                      Pessoa física ou jurídica que solicita o fornecimento de energia
+                      elétrica e assume as obrigações do contrato com a distribuidora.
+                    children:
+                      # PRODIST M1 "Consumidor livre"
+                      - label: Consumidor livre
+                        description: >-
+                          Consumidor que pode escolher o fornecedor de energia
+                          elétrica e contrata a energia no ambiente de contratação
+                          livre.
+                      # PRODIST M1 "Consumidor especial"
+                      - label: Consumidor especial
+                        description: >-
+                          Consumidor com demanda contratada dentro da faixa definida
+                          em norma que pode comprar energia de fontes incentivadas.
+                      # PRODIST M1 "Consumidor cativo"
+                      - label: Consumidor cativo
+                        description: >-
+                          Consumidor atendido pela distribuidora local com tarifa
+                          regulada, sem escolha do fornecedor de energia.
+      - label: Organização
+        description: >-
+          Pessoa jurídica ou instituição tratada pela sua forma
+          organizacional, e não pelo papel regulado que exerce.
+        children:
+          - label: Empresa
+            description: >-
+              Pessoa jurídica de direito privado. Quando atua sob outorga da
+              ANEEL (distribuidora, transmissora, geradora), prefira a classe
+              Agente do setor elétrico.
+          - label: Órgão público
+            description: >-
+              Entidade da administração pública, como ministério, agência ou
+              autarquia. Exemplo: o Ministério de Minas e Energia (MME), que
+              exerce o papel de poder concedente.
+            children:
+              # PRODIST M1 "Agência Nacional de Energia Elétrica (ANEEL)"
+              - label: Órgão regulador
+                description: >-
+                  Entidade pública que regula e fiscaliza o setor elétrico.
+                  Exemplo: a Agência Nacional de Energia Elétrica (ANEEL).
+          # PRODIST M1 "Entidades setoriais"
+          - label: Entidade setorial
+            description: >-
+              Instituição com atribuição definida em lei no setor elétrico,
+              como o Operador Nacional do Sistema Elétrico (ONS), a Câmara de
+              Comercialização de Energia Elétrica (CCEE) ou a Empresa de
+              Pesquisa Energética (EPE).
+
+  - under: Objeto físico agentivo
+    children:
+      - label: Pessoa
+        description: >-
+          Ser humano tratado como indivíduo, como titular de unidade
+          consumidora, empregado ou representante legal.
+
+  - under: Sociedade
+    children:
+      - label: Grupo de pessoas
+        description: >-
+          Coletivo de pessoas tratado em conjunto, como consumidores de
+          baixa renda, moradores de uma área ou equipe de atendimento.
+
+  - under: Artefato
+    children:
+      - label: Instalação
+        description: >-
+          Conjunto de estruturas e equipamentos montados num local para uma
+          finalidade, como instalação elétrica, de medição ou de conexão.
+        children:
+          # PRODIST M1 "Instalação elétrica"
+          - label: Instalação elétrica
+            description: >-
+              Conjunto de equipamentos e estruturas para gerar, transmitir,
+              distribuir, armazenar ou utilizar energia elétrica.
+            children:
+              # REN 1000 Art. 2º; PRODIST M1 "Unidade consumidora"
+              - label: Unidade consumidora
+                description: >-
+                  Conjunto de instalações e equipamentos elétricos de um
+                  consumidor, com medição individualizada e ponto de conexão
+                  único, identificado por número próprio.
+              # PRODIST M1 "Sistema de distribuição", "SDAT", "SDMT", "SDBT"
+              - label: Sistema de distribuição
+                description: >-
+                  Redes, linhas e equipamentos de distribuição operados pela
+                  distribuidora, em alta (SDAT), média (SDMT) ou baixa tensão
+                  (SDBT). Também chamado de rede de distribuição.
+              # PRODIST M1 "Alimentador"
+              - label: Alimentador
+                description: >-
+                  Circuito de média tensão que parte de uma subestação de
+                  distribuição e atende transformadores e unidades consumidoras.
+              # PRODIST M1 "Ramal de ligação ou Ramal de conexão"
+              - label: Ramal de ligação
+                description: >-
+                  Condutores e acessórios entre o ponto de derivação da rede da
+                  distribuidora e o ponto de conexão. Também chamado de ramal de
+                  conexão.
+              # PRODIST M1 "Ponto de conexão"
+              - label: Ponto de conexão
+                description: >-
+                  Equipamento ou conjunto de equipamentos que estabelece a
+                  conexão entre as instalações do acessante e o sistema da
+                  distribuidora, marcando o limite de responsabilidade entre eles.
+              # PRODIST M1 "Subestação", "Subestação de distribuição (SED)"
+              - label: Subestação
+                description: >-
+                  Instalação que transforma o nível de tensão e manobra circuitos
+                  entre redes.
+              # PRODIST M1 "Sistema de Medição para Faturamento (SMF)"; PRODIST M5
+              - label: Sistema de medição
+                description: >-
+                  Medidor e equipamentos associados que registram energia,
+                  demanda ou tensão de um ponto de conexão, como o sistema de
+                  medição para faturamento (SMF).
+              # PRODIST M1 "Central geradora"
+              - label: Central geradora
+                description: >-
+                  Instalação que produz energia elétrica, inclusive microgeração e
+                  minigeração distribuída.
+              - label: Sistema de armazenamento de energia
+                description: >-
+                  Instalação que armazena energia elétrica para injeção posterior
+                  na rede, como baterias ou usinas reversíveis.
+              # PRODIST M1 "Rede básica", "Demais Instalações de Transmissão (DIT)"
+              - label: Instalação de transmissão
+                description: >-
+                  Instalação do sistema de transmissão, da Rede Básica do Sistema
+                  Interligado Nacional (SIN) ou das Demais Instalações de
+                  Transmissão (DIT).
+      - label: Equipamento
+        description: >-
+          Aparelho, máquina ou dispositivo com função própria, usado numa
+          instalação.
+        children:
+          - label: Equipamento elétrico
+            description: >-
+              Aparelho ou dispositivo usado num sistema elétrico, como
+              transformador, disjuntor, religador, medidor ou banco de
+              capacitores.
+
+  - under: Objeto social não agentivo
+    children:
+      - label: Informação
+        description: >-
+          Conteúdo que registra ou comunica fatos, valores ou regras,
+          independente do suporte.
+        children:
+          - label: Dado
+            description: >-
+              Informação elementar enviada ou registrada em formato definido,
+              como os dados do SIG-R ou os dados de medição.
+          - label: Documento
+            description: >-
+              Registro escrito com efeito regulatório, administrativo ou
+              comercial, como ato normativo, fatura, relatório ou solicitação.
+            children:
+              - label: Ato normativo
+                description: >-
+                  Documento oficial que estabelece regras gerais do setor
+                  elétrico. Exemplos: uma resolução normativa, um módulo do
+                  PRODIST, um submódulo do PRORET.
+                children:
+                  - label: Resolução normativa
+                    description: Ato normativo da Diretoria da ANEEL, numerado e datado (REN).
+                  # PRODIST M1 "Composição do PRODIST"
+                  - label: Módulo do PRODIST
+                    description: >-
+                      Parte dos Procedimentos de Distribuição (PRODIST) que trata de um
+                      tema, como qualidade do fornecimento (Módulo 8), com revisões
+                      numeradas.
+                  - label: Submódulo do PRORET
+                    description: >-
+                      Parte dos Procedimentos de Regulação Tarifária (PRORET) que
+                      trata de um tema tarifário, como revisão tarifária
+                      (Submódulo 2.1) ou bandeiras tarifárias (Submódulo 6.8).
+              - label: Ato administrativo
+                description: >-
+                  Documento oficial que decide um caso concreto ou homologa
+                  valores, sem criar regra geral. Exemplo: um despacho da ANEEL.
+                children:
+                  - label: Despacho
+                    description: >-
+                      Ato administrativo da ANEEL que decide um caso concreto ou
+                      homologa valores, como tarifas e quotas.
+              - label: Dispositivo legal
+                description: >-
+                  Unidade de texto de um ato normativo, que é parte dele e não um
+                  tipo de ato: artigo, parágrafo, inciso, alínea, item ou anexo.
+                  Também chamado de dispositivo normativo.
+              # PRODIST M1 "Fatura", "Nota Fiscal/Conta de Energia Elétrica"; PRODIST M11
+              - label: Fatura
+                description: >-
+                  Documento comercial que apresenta a quantia total a pagar pelo
+                  fornecimento de energia, pela conexão ou pelo uso do sistema,
+                  com os itens que a compõem.
+              - label: Relatório
+                description: >-
+                  Documento que consolida informações exigidas por norma, como
+                  relatório de qualidade, de perdas ou de ocorrências.
+              # PRODIST M1 "Solicitação de acesso", "Solicitação de fornecimento"
+              - label: Solicitação
+                description: >-
+                  Pedido formal de um interessado à distribuidora ou à ANEEL, como
+                  solicitação de acesso, de fornecimento ou de ressarcimento.
+      # PRODIST M1 "Contrato de adesão", "CUSD", "CCD", "CUST"
+      - label: Contrato
+        description: >-
+          Acordo entre agentes ou entre distribuidora e consumidor, como o
+          contrato de adesão, o contrato de uso do sistema de distribuição
+          (CUSD), o de conexão (CCD) ou o de compra de energia (CCEAR).
+      # PRODIST M1 "Concessão de serviço público", "Permissão de serviço público"
+      - label: Outorga
+        description: >-
+          Ato do poder concedente que delega a um agente a prestação de
+          serviço ou a exploração de instalação do setor elétrico.
+        children:
+          - label: Concessão
+            description: >-
+              Outorga, por licitação e contrato, da prestação de serviço
+              público de distribuição, transmissão ou geração.
+          - label: Permissão
+            description: >-
+              Outorga precária, por contrato de adesão, da prestação de
+              serviço público de distribuição, como a de cooperativas
+              permissionárias.
+          - label: Autorização
+            description: >-
+              Outorga para explorar central geradora ou instalação de uso
+              próprio, sem caráter de serviço público.
+      - label: Item financeiro regulatório
+        description: >-
+          Valor monetário definido ou reconhecido pela regulação: tarifas,
+          encargos, custos, receitas e compensações.
+        children:
+          # PRODIST M1 "Tarifa"; PRORET M7
+          - label: Tarifa
+            description: >-
+              Valor unitário cobrado pelo uso do sistema ou pelo consumo de
+              energia, definido pela ANEEL por grupo e subgrupo tarifário.
+            children:
+              # PRODIST M1 "TUSD"; PRORET Sub 7.1, 7.2
+              - label: Tarifa de uso do sistema de distribuição
+                description: >-
+                  Tarifa (TUSD) que remunera o uso do sistema de distribuição,
+                  composta por parcelas como TUSD Fio A, Fio B, Encargos e
+                  Perdas.
+              # PRODIST M1 "TUST"
+              - label: Tarifa de uso do sistema de transmissão
+                description: Tarifa (TUST) que remunera o uso das instalações de transmissão.
+              # PRODIST M1 "Tarifa de energia"; PRORET Sub 7.1
+              - label: Tarifa de energia
+                description: >-
+                  Tarifa (TE) que remunera a energia consumida, com parcelas de
+                  energia, transporte, perdas e encargos.
+              # PRORET Sub 6.8
+              - label: Bandeira tarifária
+                description: >-
+                  Acréscimo à tarifa de energia, nas cores verde, amarela ou
+                  vermelha, que sinaliza o custo da geração no mês.
+          - label: Encargo
+            description: >-
+              Valor cobrado por força de lei ou de norma, além da tarifa
+              propriamente dita.
+            children:
+              # PRORET M5
+              - label: Encargo setorial
+                description: >-
+                  Encargo instituído em lei para custear políticas do setor
+                  elétrico, como CDE, PROINFA, ESS, EER, TFSEE, CFURH e RGR.
+              # PRODIST M1 "Encargo de Uso do Sistema de Distribuição", "... de Transmissão"
+              - label: Encargo de uso do sistema
+                description: >-
+                  Valor pago pelo acessante pelo uso do sistema de distribuição
+                  ou de transmissão, calculado pela TUSD ou TUST e pelo
+                  montante de uso contratado.
+              # PRODIST M1 "Encargo de conexão"; PRORET Sub 6.3
+              - label: Encargo de conexão
+                description: >-
+                  Valor pago pelo acessante pelas instalações de conexão
+                  dedicadas ao seu atendimento.
+          - label: Custo
+            description: >-
+              Gasto reconhecido na regulação tarifária, como custo de
+              aquisição de energia, custo de transmissão ou custo operacional.
+          # PRORET Sub 2.1, 9.1
+          - label: Receita
+            description: >-
+              Valor que remunera o agente, como a receita requerida da
+              distribuidora ou a Receita Anual Permitida (RAP) da transmissora.
+          # PRORET M4
+          - label: Componente financeiro
+            description: >-
+              Valor somado ou deduzido da tarifa para compensar diferenças de
+              períodos anteriores, fora da parcela econômica (PRORET Módulo 4).
+          # PRODIST M9
+          - label: Ressarcimento
+            description: >-
+              Valor pago pela distribuidora ao consumidor para reparar dano
+              elétrico em equipamento, em dinheiro, conserto ou substituição.
+          # PRODIST M8; REN 1000
+          - label: Compensação
+            description: >-
+              Crédito pago pela distribuidora ao consumidor por violação de
+              limite de indicador ou de prazo. Não é penalidade aplicada pela
+              ANEEL.
+      - label: Penalidade
+        description: >-
+          Sanção aplicada pela ANEEL ao agente por descumprimento de norma,
+          como multa ou advertência. Não inclui a compensação paga ao
+          consumidor.
+
+  - under: Conceito
+    children:
+      - label: Classificação tarifária
+        description: >-
+          Categoria regulatória em que se enquadra uma unidade consumidora:
+          grupo A ou B, subgrupo de tensão, classe e subclasse de consumo.
+        children:
+          # PRODIST M1 "Grupo A", "Grupo B"
+          - label: Grupo tarifário
+            description: >-
+              Agrupamento das unidades consumidoras por nível de tensão:
+              grupo A (alta e média tensão, tarifa binômia) e grupo B (baixa
+              tensão, tarifa monômia).
+          - label: Subgrupo tarifário
+            description: >-
+              Subdivisão do grupo tarifário por tensão de conexão, como A1,
+              A2, A3, A3a, A4, AS e B1 a B4.
+          - label: Classe tarifária
+            description: >-
+              Classe de consumo da unidade consumidora: residencial,
+              industrial, comercial (serviços e outras atividades), rural,
+              poder público, iluminação pública, serviço público ou consumo
+              próprio. Também chamada de classe de consumo.
+          # PRORET Sub 7.1
+          - label: Modalidade tarifária
+            description: >-
+              Conjunto de tarifas aplicáveis conforme o uso no horário de
+              ponta, como convencional, horária branca, azul ou verde.
+          # PRODIST M1 "Benefício Tarifário"
+          - label: Benefício tarifário
+            description: >-
+              Desconto ou isenção na tarifa previsto em norma, como a Tarifa
+              Social de Energia Elétrica ou o desconto rural e de irrigação.
+      - label: Posição jurídica
+        description: >-
+          Situação que uma norma atribui a um agente ou consumidor diante de
+          outro: um dever ou uma faculdade.
+        children:
+          - label: Obrigação
+            description: >-
+              Dever imposto por norma ou contrato a um agente ou consumidor,
+              como informar, cumprir prazo ou manter instalação.
+          - label: Direito
+            description: >-
+              Faculdade assegurada por norma ou contrato, como o direito do
+              consumidor à compensação ou ao ressarcimento de danos.
+
+  - under: Processo
+    children:
+      - label: Procedimento
+        description: >-
+          Sequência ordenada de atividades para obter um resultado definido.
+        children:
+          - label: Procedimento regulatório
+            description: >-
+              Sequência de atividades exigida por norma, como conexão,
+              medição, faturamento, apuração de indicadores ou atendimento a
+              reclamações.
+            children:
+              # PRODIST M3; PRODIST M1 "Acesso"
+              - label: Acesso
+                description: >-
+                  Disponibilização do sistema de distribuição para conectar
+                  unidade consumidora, central geradora ou outra distribuidora,
+                  com consulta, solicitação e parecer de acesso (PRODIST
+                  Módulo 3).
+              # PRODIST M2
+              - label: Planejamento
+                description: >-
+                  Planejamento da expansão do sistema de distribuição, com
+                  previsão de demanda e plano de obras (PRODIST Módulo 2).
+              # PRODIST M4
+              - label: Operação
+                description: >-
+                  Coordenação, supervisão, controle e execução da operação do
+                  sistema de distribuição (PRODIST Módulo 4).
+              # PRODIST M5
+              - label: Medição
+                description: >-
+                  Instalação, leitura e manutenção dos sistemas de medição de
+                  energia e grandezas elétricas (PRODIST Módulo 5).
+              # PRODIST M11
+              - label: Faturamento
+                description: >-
+                  Cálculo e emissão da fatura de energia elétrica e das
+                  informações ao consumidor (PRODIST Módulo 11).
+              # PRODIST M9
+              - label: Ressarcimento de danos elétricos
+                description: >-
+                  Análise e pagamento de ressarcimento de danos elétricos
+                  causados a equipamentos do consumidor (PRODIST Módulo 9).
+              # PRORET M2
+              - label: Revisão tarifária
+                description: >-
+                  Processo periódico, ou extraordinário, que recalcula a receita
+                  requerida e reposiciona as tarifas da concessionária (PRORET
+                  Módulo 2).
+              # PRORET M3
+              - label: Reajuste tarifário
+                description: >-
+                  Atualização anual das tarifas entre revisões, pelo Índice de
+                  Reajuste Tarifário (PRORET Módulo 3).
+              # PRODIST M8
+              - label: Apuração de indicadores
+                description: >-
+                  Cálculo e envio dos indicadores de continuidade e de
+                  qualidade do produto por conjunto e por unidade consumidora
+                  (PRODIST Módulo 8).
+              # PRODIST M7
+              - label: Cálculo de perdas
+                description: >-
+                  Apuração das perdas técnicas e não técnicas na distribuição
+                  (PRODIST Módulo 7).
+      - label: Serviço
+        description: >-
+          Atividade prestada a terceiros, como o serviço público de
+          distribuição de energia ou um serviço cobrável da distribuidora.
+      # PRODIST M1 "Obra de expansão", "Reforço", "Melhoria", "Obra de renovação"
+      - label: Obra
+        description: >-
+          Intervenção física para construir, ampliar ou substituir
+          instalações elétricas.
+        children:
+          - label: Obra de expansão
+            description: Obra que amplia o sistema de distribuição para atender nova carga ou novos acessantes.
+          - label: Reforço
+            description: >-
+              Obra que aumenta a capacidade ou a confiabilidade de instalação
+              existente.
+          - label: Melhoria
+            description: >-
+              Obra que mantém a prestação do serviço adequado, sem aumentar a
+              capacidade da instalação.
+          - label: Obra de renovação
+            description: Substituição de instalação ou equipamento que chegou ao fim da vida útil.
+
+  - under: Evento
+    children:
+      # PRODIST M1 "Interrupção"
+      - label: Interrupção
+        description: >-
+          Descontinuidade do fornecimento de energia a uma unidade
+          consumidora ou ponto de conexão, programada ou não.
+        children:
+          - label: Interrupção programada
+            description: >-
+              Interrupção antecedida de aviso prévio, por tempo
+              preestabelecido, para obras ou manutenção.
+          - label: Interrupção não programada
+            description: Interrupção sem aviso prévio, causada por falha ou ocorrência no sistema.
+          - label: Interrupção em situação de emergência
+            description: >-
+              Interrupção causada por evento em área com situação de emergência
+              ou estado de calamidade pública decretado, com tratamento próprio
+              na apuração de indicadores.
+      # PRODIST M1 "Ocorrência emergencial"
+      - label: Ocorrência emergencial
+        description: >-
+          Ocorrência no sistema de distribuição que exige deslocamento de
+          equipe para restabelecer o fornecimento ou eliminar risco.
+      - label: Situação de emergência
+        description: >-
+          Ocorrência extraordinária, como evento climático severo, que afeta
+          o sistema de distribuição e tem tratamento regulatório próprio.
+      # PRODIST M8
+      - label: Fenômeno elétrico
+        description: >-
+          Ocorrência física na tensão ou na corrente que afeta a qualidade do
+          produto energia elétrica.
+        children:
+          # PRODIST M1 "Variação de Tensão de Curta Duração (VTCD)"
+          - label: Variação de tensão de curta duração
+            description: >-
+              Desvio do valor eficaz da tensão por até três minutos: afundamento
+              (AMT, ATT), elevação (EMT, ETT) ou interrupção de tensão (IMT,
+              ITT).
+          - label: Distorção harmônica
+            description: >-
+              Deformação da forma de onda da tensão por componentes de
+              frequência múltipla da fundamental.
+          - label: Desequilíbrio de tensão
+            description: >-
+              Diferença de amplitude ou de defasagem entre as tensões das três
+              fases.
+          - label: Flutuação de tensão
+            description: >-
+              Variação aleatória ou cíclica do valor eficaz da tensão que
+              causa cintilação luminosa.
+
+  - under: Qualidade abstrata
+    children:
+      - label: Indicador
+        description: >-
+          Grandeza calculada por fórmula definida em norma para medir
+          desempenho, qualidade ou um parâmetro regulatório.
+        children:
+          - label: Indicador de qualidade
+            description: >-
+              Grandeza calculada que mede a qualidade do serviço ou do produto
+              energia elétrica, com limites estabelecidos pela ANEEL.
+            children:
+              # PRODIST M1 "Indicador de continuidade"
+              - label: Indicador de continuidade
+                description: >-
+                  Mede duração e frequência das interrupções, individuais (DIC,
+                  FIC, DMIC, DICRI) ou coletivas (DEC, FEC).
+              - label: Indicador de conformidade de tensão
+                description: >-
+                  Mede a permanência da tensão fora da faixa adequada, como DRP,
+                  DRC, DRPE, DRCE e ICC.
+              - label: Indicador de qualidade do produto
+                description: >-
+                  Mede fenômenos da forma de onda, como distorção harmônica
+                  (DTT), desequilíbrio (FD), flutuação (Pst, Plt) e frequência
+                  de VTCD (fe).
+              - label: Indicador de atendimento a ocorrências emergenciais
+                description: >-
+                  Mede o tempo de atendimento às ocorrências emergenciais, como
+                  TMAE, TMP, TMD, TME e PNIE.
+      - label: Parâmetro tarifário
+        description: >-
+          Valor calculado na regulação tarifária para definir a receita
+          ou o reajuste da concessionária (PRORET).
+        children:
+          # PRORET Sub 2.3
+          - label: Base de remuneração regulatória
+            description: >-
+              Valor dos investimentos prudentes da concessionária sobre o
+              qual incide a remuneração do capital (BRR).
+          # PRORET Sub 2.4
+          - label: Custo de capital
+            description: >-
+              Taxa de remuneração do capital investido, calculada pelo
+              custo médio ponderado de capital (WACC).
+          # PRORET Sub 2.5
+          - label: Fator X
+            description: >-
+              Índice que repassa ao consumidor ganhos de produtividade,
+              deduzido do índice de inflação no reajuste tarifário.
+          # PRORET Sub 3.1
+          - label: Índice de reajuste tarifário
+            description: >-
+              Percentual de reajuste anual das tarifas, calculado pela
+              variação da parcela A e da parcela B (IRT).
+
+  - under: Qualidade física
+    children:
+      - label: Grandeza
+        description: >-
+          Propriedade mensurável expressa por número e unidade de medida.
+        children:
+          - label: Grandeza física
+            description: >-
+              Grandeza que mede uma propriedade física, como tempo, distância,
+              temperatura ou grandeza elétrica.
+            children:
+              - label: Grandeza elétrica
+                description: >-
+                  Propriedade física mensurável de um sistema elétrico, como
+                  tensão, corrente, potência, energia ou frequência.
+                children:
+                  # PRODIST M1 "Tensão nominal", "Tensão de atendimento"
+                  - label: Tensão
+                    description: >-
+                      Diferença de potencial elétrico, como a tensão nominal, a de
+                      atendimento ou a de leitura.
+                  # PRODIST M1 "Demanda", "Demanda contratada"
+                  - label: Demanda
+                    description: >-
+                      Média da potência ativa ou reativa solicitada num intervalo,
+                      como a demanda contratada, medida ou faturável.
+                  # PRODIST M1 "Potência ativa", "Potência reativa"
+                  - label: Potência
+                    description: >-
+                      Taxa de transferência de energia: ativa, reativa, aparente,
+                      instalada ou disponibilizada.
+                  # PRODIST M1 "Energia elétrica ativa"
+                  - label: Energia elétrica
+                    description: >-
+                      Energia ativa ou reativa medida num período, em kWh ou kvarh,
+                      fornecida, consumida ou injetada.
+                  # PRODIST M1 "Fator de potência"
+                  - label: Fator de potência
+                    description: >-
+                      Razão entre a energia ativa e a raiz quadrada da soma dos
+                      quadrados das energias ativa e reativa.
+                  # PRODIST M1 "Perdas na distribuição"; PRODIST M7
+                  - label: Perda de energia
+                    description: >-
+                      Diferença entre a energia injetada e a energia fornecida no
+                      sistema de distribuição.
+                    children:
+                      - label: Perda técnica
+                        description: >-
+                          Parcela das perdas inerente ao transporte da energia,
+                          por efeito Joule, perdas nos núcleos e dielétricas.
+                      - label: Perda não técnica
+                        description: >-
+                          Parcela das perdas não associada ao transporte, como
+                          furto, fraude e erros de medição ou de faturamento.
+
+  - under: Qualidade temporal
+    children:
+      - label: Duração
+        description: >-
+          Extensão de tempo de um evento ou estado, como a duração de uma
+          interrupção.
+
+  - under: Intervalo de tempo
+    children:
+      - label: Prazo
+        description: >-
+          Período fixado em norma para cumprir uma obrigação, contado em
+          dias, meses ou ciclos de faturamento.
+      - label: Período
+        description: >-
+          Intervalo de referência para apuração ou faturamento, como período
+          de apuração, ciclo de faturamento, período seco ou úmido.
+      # PRODIST M1 "Horário de ponta", "Posto tarifário"
+      - label: Posto tarifário
+        description: >-
+          Intervalo do dia com tarifa própria: ponta, intermediário ou fora
+          de ponta.
+
+  - under: Região abstrata
+    children:
+      - label: Limite
+        description: >-
+          Valor ou faixa de valores fixado em norma como referência de
+          conformidade.
+        children:
+          # PRODIST M1 "Metas de continuidade", "Padrão de continuidade"
+          - label: Faixa de indicador de continuidade
+            description: >-
+              Limite, meta ou padrão de continuidade fixado por conjunto ou
+              por faixa de tensão para DEC, FEC, DIC, FIC e DMIC.
+          # PRODIST M1 "Tensão adequada", "Tensão precária", "Tensão crítica"
+          - label: Faixa de tensão
+            description: >-
+              Faixa de classificação da tensão de leitura em relação à de
+              referência: adequada, precária ou crítica.
+
+  - under: Conjunto
+    children:
+      # PRODIST M1 "Conjunto de unidades consumidoras"
+      - label: Conjunto de unidades consumidoras
+        description: >-
+          Agrupamento de unidades consumidoras de uma área, aprovado pela
+          ANEEL, usado para apurar e limitar indicadores coletivos.
+
+  - under: Região espacial
+    children:
+      - label: Área de concessão
+        description: Território em que uma distribuidora presta o serviço público.

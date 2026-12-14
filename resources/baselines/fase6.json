@@ -1,0 +1,572 @@
+{
+ "schema_version": "fase6.v1",
+ "ancoras": {
+  "entidades_antes": 45091,
+  "entidades_depois": 45085,
+  "formas_ancoradas": {
+   "distribuidora": 75,
+   "ANEEL": 33,
+   "CCEE": 17,
+   "ONS": 28
+  },
+  "grupos_de_origem": {
+   "distribuidora": 12,
+   "ANEEL": 2,
+   "CCEE": 2,
+   "ONS": 1
+  },
+  "aliases_no_corpus": {
+   "distribuidora": {
+    "distribuidora": 99,
+    "distribuidoras": 0,
+    "concessionária de distribuição": 12,
+    "agente de distribuição": 11,
+    "distribuidora de energia elétrica": 7,
+    "concessionária de serviço público de distribuição de energia elétrica": 13
+   },
+   "CCEE": {
+    "CCEE": 11,
+    "Câmara de Comercialização de Energia Elétrica": 8
+   },
+   "ANEEL": {
+    "ANEEL": 22,
+    "Agência Nacional de Energia Elétrica": 13
+   },
+   "ONS": {
+    "ONS": 23,
+    "Operador Nacional do Sistema Elétrico": 13,
+    "Operador Nacional do Sistema": 8
+   }
+  }
+ },
+ "enforce": {
+  "run_completo": {
+   "verificadas": 17969,
+   "desalinhadas": 530,
+   "total": 129752,
+   "taxa": 0.0295,
+   "restricoes_hard": 670,
+   "amostra": [
+    {
+     "tripla": [
+      "sistema de medição para apuração dos parâmetros de QEE",
+      "informação obtida",
+      "valores dos indicadores individuais associados à tensão em regime permanente"
+     ],
+     "tipos": [
+      "sistema de medição",
+      "informação"
+     ],
+     "esperado": [
+      [
+       "grupo de consumidores",
+       "informação"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "Luminária",
+      "código de módulo",
+      "40"
+     ],
+     "tipos": [
+      "luminária",
+      "código"
+     ],
+     "esperado": [
+      [
+       "informação",
+       "componente do sistema elétrico"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "Equipamento Sistema de Aterramento",
+      "campo",
+      "COD_ID"
+     ],
+     "tipos": [
+      "entidade de dados",
+      "campo de dados"
+     ],
+     "esperado": [
+      [
+       "entidade",
+       "campo"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "linha e subestação do SDAT",
+      "interação direta com",
+      "central geradora"
+     ],
+     "tipos": [
+      "infraestrutura elétrica",
+      "instalação de geração"
+     ],
+     "esperado": [
+      [
+       "infraestrutura",
+       "Endurante"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "Cogeração de energia",
+      "opera em",
+      "instalação específica"
+     ],
+     "tipos": [
+      "processo",
+      "instalação"
+     ],
+     "esperado": [
+      [
+       "Endurante",
+       "Endurante"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "Resultado da Avaliação",
+      "contém campo",
+      "VNR (R$)"
+     ],
+     "tipos": [
+      "grupo de informações",
+      "campo de dados"
+     ],
+     "esperado": [
+      [
+       "entidade",
+       "campo"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "Arquivo eletrônico",
+      "inclui campo",
+      "Status Processo Regularização"
+     ],
+     "tipos": [
+      "arquivo",
+      "campo de dados"
+     ],
+     "esperado": [
+      [
+       "entidade",
+       "campo"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "Grupo de tensão",
+      "campo",
+      "COD_ID"
+     ],
+     "tipos": [
+      "tabela de dicionário de dados",
+      "campo"
+     ],
+     "esperado": [
+      [
+       "entidade",
+       "campo"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "Unidade Consumidora de Média Tensão",
+      "campo",
+      "DEM_02"
+     ],
+     "tipos": [
+      "tabela",
+      "campo de tabela"
+     ],
+     "esperado": [
+      [
+       "entidade",
+       "campo"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "Linha de Interligação",
+      "classificado como",
+      "entidade não-geográfica"
+     ],
+     "tipos": [
+      "estrutura",
+      "tipo de entidade"
+     ],
+     "esperado": [
+      [
+       "entidade",
+       "entidade"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "Equipamento Sistema de Aterramento",
+      "campo",
+      "A3"
+     ],
+     "tipos": [
+      "entidade de dados",
+      "campo de dados"
+     ],
+     "esperado": [
+      [
+       "entidade",
+       "campo"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "Contrato firmado para atendimento do Sistema Isolado antes da Medida Provisória nº 466",
+      "classificado como",
+      "Contrato Bilateral"
+     ],
+     "tipos": [
+      "contrato",
+      "tipo de contrato"
+     ],
+     "esperado": [
+      [
+       "entidade",
+       "entidade"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "Unidade Consumidora",
+      "campo",
+      "ENE_04"
+     ],
+     "tipos": [
+      "tabela",
+      "campo de tabela"
+     ],
+     "esperado": [
+      [
+       "entidade",
+       "campo"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "Tensão de Atendimento Crítica",
+      "faixa de tensão de leitura",
+      "(TL<191 ou TL>233)/(TL<96 ou TL>117)"
+     ],
+     "tipos": [
+      "classificação de tensão",
+      "faixa de valores"
+     ],
+     "esperado": [
+      [
+       "classificação",
+       "faixa de tensão"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "UG_AT",
+      "campo",
+      "GRU_TEN"
+     ],
+     "tipos": [
+      "entidade de modelagem",
+      "campo de tabela"
+     ],
+     "esperado": [
+      [
+       "entidade",
+       "campo"
+      ]
+     ]
+    }
+   ]
+  },
+  "piloto": {
+   "verificadas": 4495,
+   "desalinhadas": 153,
+   "total": 23908,
+   "taxa": 0.034,
+   "restricoes_hard": 280,
+   "amostra": [
+    {
+     "tripla": [
+      "qualidade do atendimento telefônico",
+      "indicador",
+      "nível de serviço"
+     ],
+     "tipos": [
+      "conceito",
+      "indicador"
+     ],
+     "esperado": [
+      [
+       "fórmula paramétrica",
+       "indicador"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "PST302",
+      "valoração CA",
+      "R$ 808,43"
+     ],
+     "tipos": [
+      "código SISBASE",
+      "valor monetário"
+     ],
+     "esperado": [
+      [
+       "Elemento de dado",
+       "valor"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "CDR119",
+      "valoração",
+      "6,70 R$"
+     ],
+     "tipos": [
+      "código SISBASE",
+      "valor monetário"
+     ],
+     "esperado": [
+      [
+       "Elemento de dado",
+       "valor"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "CDR111",
+      "valoração",
+      "1,51 R$"
+     ],
+     "tipos": [
+      "código SISBASE",
+      "valor monetário"
+     ],
+     "esperado": [
+      [
+       "Elemento de dado",
+       "valor"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "CDL310",
+      "valoração CA",
+      "R$ 10,66"
+     ],
+     "tipos": [
+      "código SISBASE",
+      "valor monetário"
+     ],
+     "esperado": [
+      [
+       "Elemento de dado",
+       "valor"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "instrumento de medição",
+      "emprega princípio",
+      "amostragem digital"
+     ],
+     "tipos": [
+      "equipamento",
+      "princípio"
+     ],
+     "esperado": [
+      [
+       "cargo",
+       "princípio"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "CDR108",
+      "valoração",
+      "14,79 R$"
+     ],
+     "tipos": [
+      "código SISBASE",
+      "valor monetário"
+     ],
+     "esperado": [
+      [
+       "Elemento de dado",
+       "valor"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "distribuidora",
+      "responsável por custear",
+      "infraestrutura de distribuição de energia elétrica até a unidade habitacional"
+     ],
+     "tipos": [
+      "agente do setor elétrico",
+      "infraestrutura"
+     ],
+     "esperado": [
+      [
+       "agente",
+       "obra"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "CDR119",
+      "valoração",
+      "9,84 R$"
+     ],
+     "tipos": [
+      "código SISBASE",
+      "valor monetário"
+     ],
+     "esperado": [
+      [
+       "Elemento de dado",
+       "valor"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "CDR114",
+      "valoração",
+      "20,39 R$"
+     ],
+     "tipos": [
+      "código SISBASE",
+      "valor monetário"
+     ],
+     "esperado": [
+      [
+       "Elemento de dado",
+       "valor"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "CDR113",
+      "valoração",
+      "19,51 R$"
+     ],
+     "tipos": [
+      "código SISBASE",
+      "valor monetário"
+     ],
+     "esperado": [
+      [
+       "Elemento de dado",
+       "valor"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "caso atípico",
+      "valoração",
+      "VOC atualizado"
+     ],
+     "tipos": [
+      "categoria de obra",
+      "método de valoração"
+     ],
+     "esperado": [
+      [
+       "Elemento de dado",
+       "valor"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "CDR112",
+      "valoração",
+      "21,18 R$"
+     ],
+     "tipos": [
+      "código SISBASE",
+      "valor monetário"
+     ],
+     "esperado": [
+      [
+       "Elemento de dado",
+       "valor"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "CDR119",
+      "valoração",
+      "12,81 R$"
+     ],
+     "tipos": [
+      "código SISBASE",
+      "valor monetário"
+     ],
+     "esperado": [
+      [
+       "Elemento de dado",
+       "valor"
+      ]
+     ]
+    },
+    {
+     "tripla": [
+      "CDR110",
+      "valoração",
+      "2,36 R$"
+     ],
+     "tipos": [
+      "código SISBASE",
+      "valor monetário"
+     ],
+     "esperado": [
+      [
+       "Elemento de dado",
+       "valor"
+      ]
+     ]
+    }
+   ]
+  }
+ }
+}

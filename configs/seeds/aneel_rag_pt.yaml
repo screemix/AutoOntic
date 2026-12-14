@@ -1,0 +1,196 @@
+# configs/seeds/aneel_rag_pt.yaml
+#
+# Extensão de aneel_pt.yaml para o acervo Markdown completo
+# (mds_ren_prodist_proret/rag/docs: 4 REN, 67 PRODIST 2009-2020, 82 PRORET).
+# Esse acervo é dominado pelo PRODIST, cujos módulos 6 e 10 (SIG-R, BDGD)
+# são, em boa parte, dicionários de dados, e pelo PRORET (tarifação). Com a
+# semente aneel_pt.yaml sozinha, as âncoras cobriam 35,8% das menções de tipo
+# das triplas filtradas (data/processed/pt_aneel_rag/triplets.jsonl, dez/2026).
+#
+# Só acrescenta classes; não renomeia nem remove as de aneel_pt.yaml (que
+# continua sendo a semente do run de 6 PDFs, configs/pt_aneel/pt_aneel.yaml). Os
+# rótulos estão na grafia exata dos tipos mais frequentes do corpus, para
+# que o tipo seja adotado por casamento de rótulo. Contagem de menções no
+# comentário de cada classe.
+#
+# Sinônimos de classes já semeadas vão em `aliases` (entrada de `attach` sem
+# `children`). Um alias adota o tipo do corpus quando o rótulo da semente não
+# existe no corpus; quando existe, o tipo do alias fica preso logo abaixo do
+# nó, com aresta de semente. No run de dez/2026 esses pares não foram fundidos
+# pelo type_dedup e ficaram em ramos paralelos (laudo pt_aneel_rag, crítica 1).
+
+extends: aneel_pt.yaml
+
+attach:
+  # 538
+  - under: Agente do setor elétrico
+    aliases: [agente regulado]
+  # 340
+  - under: Dispositivo legal
+    aliases: [dispositivo normativo]
+  # 1567 e 1171
+  - under: Ato normativo
+    aliases: [norma, documento normativo]
+  # 44
+  - under: Base de remuneração regulatória
+    aliases: [base de remuneração]
+
+  - under: Agente do setor elétrico
+    children:
+      # 1141; PRORET (revisão e reajuste por concessionária)
+      - label: Concessionária
+        description: >-
+          Agente que presta serviço público de energia elétrica por contrato
+          de concessão, como a concessionária de distribuição ou de
+          transmissão. Exemplos: CEMIG-D, COPEL-DIS.
+      # 42; PRORET Módulo 8
+      - label: Permissionária
+        description: >-
+          Agente que presta serviço público de distribuição por contrato de
+          permissão, geralmente cooperativa de eletrificação rural.
+
+  - under: Órgão regulador
+    children:
+      # 938
+      - label: Agência reguladora
+        description: >-
+          Autarquia de regime especial que regula um setor. Exemplos: a ANEEL
+          e as agências estaduais conveniadas.
+
+  - under: Informação
+    children:
+      - label: Elemento de dado
+        description: >-
+          Parte de um modelo ou dicionário de dados regulatório, como as
+          entidades, tabelas e campos da Base de Dados Geográfica da
+          Distribuidora (BDGD) e do SIG-R (PRODIST Módulos 6 e 10).
+        children:
+          # 660 (+1125 em "modelagem"); BDGD: SEG_SDMT, UC_AT, EQU_TRA_S
+          # Âncora do sentido "modelo de dados" de "entidade". No run de
+          # dez/2026 o tipo do corpus "entidade bdgd" (sem lugar na semente)
+          # virou super-raiz com 2.310 tipos e enterrou o DOLCE (laudo
+          # pt_aneel_rag, crítica 1). O alias faz a semente adotar esse tipo
+          # aqui, sob Informação. "entidade" sozinho NÃO é alias: é ambíguo.
+          - label: Entidade de modelagem
+            aliases: [entidade bdgd, entidade da bdgd, entidade do modelo bdgd, entidade de dados]
+            description: >-
+              Entidade de um modelo de dados regulatório (não uma entidade
+              ontológica), que vira uma tabela ou camada. Exemplos da BDGD:
+              SEG_SDMT (segmento de média tensão), UC_AT (unidade consumidora
+              de alta tensão).
+          # 3353
+          - label: Tabela
+            description: >-
+              Estrutura de dados em linhas e colunas, como tabela da BDGD ou
+              tabela de domínio de códigos.
+          # 16617; BDGD: COD_ID, FAS_CON, DAT_CON
+          - label: Campo
+            description: >-
+              Coluna ou atributo de uma tabela ou entidade de dados, com nome,
+              tipo e descrição. Exemplos da BDGD: COD_ID, FAS_CON, DAT_CON.
+          # 877
+          - label: Atributo
+            description: >-
+              Característica registrada de uma entidade de dados ou de um
+              ativo, como atributo físico-elétrico de um equipamento.
+          # 2174
+          - label: Tipo de dado
+            description: >-
+              Formato de um campo de dados, como texto, inteiro, decimal, data
+              ou booleano.
+          # 1277
+          - label: Conjunto de dados
+            description: >-
+              Coleção de dados enviada ou mantida em conjunto, como a BDGD, os
+              dados de perdas ou os dados de indicadores.
+          # 2483
+          - label: Código
+            description: >-
+              Identificador codificado de um item numa tabela de domínio, como
+              código de classe, de equipamento ou de conta contábil.
+          # 913; PRORET Submódulo 2.3 (Banco de Preços Referenciais)
+          - label: Módulo SISBASE
+            description: >-
+              Módulo construtivo padronizado usado para valorar ativos da base
+              de remuneração. Exemplos: REA303, TRA301.
+      # 3780
+      - label: Sigla
+        description: >-
+          Abreviação de um termo regulatório. Exemplos: DEC, FEC, TUSD, ANEEL.
+      # 2262
+      - label: Definição
+        description: >-
+          Enunciado que fixa o significado de um termo, como os itens do
+          glossário do PRODIST Módulo 1 ou do Art. 2º da REN 1000.
+
+  - under: Documento
+    children:
+      - label: Divisão de documento
+        description: >-
+          Parte estrutural de um documento, que não é um tipo de documento:
+          módulo, seção, título, capítulo ou artigo. Para dispositivo
+          (parágrafo, inciso, alínea), prefira Dispositivo legal.
+        children:
+          # 1654
+          - label: Módulo
+            description: >-
+              Divisão principal de um conjunto de procedimentos, como os
+              módulos do PRODIST e do PRORET.
+          # 2006
+          - label: Seção
+            description: >-
+              Divisão de um módulo ou de um ato normativo. Exemplo: Seção 8.1
+              do PRODIST.
+          # 178
+          - label: Artigo
+            description: Unidade básica de um ato normativo, numerada (Art. 1º, Art. 2º...).
+
+  - under: Item financeiro regulatório
+    children:
+      # 991; PRORET Submódulo 2.3
+      - label: Ativo
+        description: >-
+          Bem ou direito da concessionária registrado na contabilidade
+          regulatória, que pode compor a base de remuneração. Exemplos:
+          transformador de distribuição, edificação, ativo diferido.
+
+  - under: Qualidade abstrata
+    children:
+      - label: Valor
+        description: >-
+          Quantidade numérica atribuída a um parâmetro, sem fixar a grandeza
+          física. Para grandezas elétricas, prefira Grandeza.
+        children:
+          # 1635 (+ "valor em reais" 494)
+          - label: Valor monetário
+            description: Valor expresso em moeda (R$), como custo, receita ou tarifa homologada.
+          # 1138
+          - label: Percentual
+            description: Valor expresso em porcentagem, como alíquota, taxa ou limite percentual.
+          # 847
+          - label: Índice
+            description: >-
+              Número que mede variação ou desempenho em relação a uma base,
+              como índice de preços (IPCA, IGP-M).
+          # 1028
+          - label: Número
+            description: Valor inteiro ou contagem, como número de fases ou de consumidores.
+      # 3281
+      - label: Unidade de medida
+        description: Unidade em que se expressa uma grandeza ou valor, como kV, kWh, R$/MWh ou %.
+
+  - under: Qualidade temporal
+    children:
+      # 2573
+      - label: Periodicidade
+        description: >-
+          Frequência com que algo é apurado, enviado ou revisto, como
+          mensal, trimestral, anual ou a cada ciclo tarifário.
+
+  - under: Conceito
+    children:
+      # 2392; PRODIST M8 (DICv, DMICp), PRORET (fórmulas)
+      - label: Variável
+        description: >-
+          Símbolo de uma fórmula regulatória, com significado definido no
+          texto. Exemplos: DICv, DMICp, VBdmic, RDIT.

@@ -1,0 +1,286 @@
+{
+ "piloto": {
+  "triplas_path": "data/pilot/triplets.jsonl",
+  "triplas": 23908,
+  "um_dispositivo": {
+   "n": 58,
+   "pct": 0.24,
+   "origem": {}
+  },
+  "offsets_de_janela": {
+   "n": 23908,
+   "pct": 100.0
+  },
+  "rotulos_prazo": {
+   "distintos": 24,
+   "rotulos": [
+    "antecedencia",
+    "antecedencia de acionamento",
+    "antecedencia minima",
+    "antecedencia minima de informacao ao consumidor",
+    "inicio do prazo",
+    "prazo",
+    "prazo da indicacao",
+    "prazo de disponibilizacao por meio eletronico",
+    "prazo de duracao",
+    "prazo de manutencao",
+    "prazo de notificacao ao solicitante",
+    "prazo de requisicao pela fiscalizacao",
+    "prazo de vencimento",
+    "prazo e condicoes",
+    "prazo limite",
+    "prazo minimo",
+    "prazo minimo antes do inicio da arrecadacao",
+    "prazo no ambito da ouvidoria",
+    "prazo observado",
+    "prazo para execucao do valor remanescente",
+    "prazo previsto em",
+    "prazos e condicoes",
+    "prazos e condicoes estabelecidos por",
+    "tipo de prazo"
+   ]
+  },
+  "qualificadores_vigencia": 4,
+  "cobertura_gatilhos": {
+   "triplas_deonticas": 2917,
+   "atribuidas_a_um_dispositivo": 2473,
+   "pares": 240,
+   "cobertos": 134,
+   "pct": 55.83,
+   "por_tipo": {
+    "condição": {
+     "pares": 73,
+     "cobertos": 32,
+     "pct": 43.84
+    },
+    "exceção": {
+     "pares": 40,
+     "cobertos": 24,
+     "pct": 60.0
+    },
+    "prazo": {
+     "pares": 77,
+     "cobertos": 56,
+     "pct": 72.73
+    },
+    "início": {
+     "pares": 50,
+     "cobertos": 22,
+     "pct": 44.0
+    }
+   }
+  }
+ },
+ "run_completo": {
+  "triplas_path": "data/pt_aneel_rag_triplets.jsonl",
+  "triplas": 129752,
+  "um_dispositivo": {
+   "n": 141,
+   "pct": 0.11,
+   "origem": {}
+  },
+  "offsets_de_janela": {
+   "n": 129752,
+   "pct": 100.0
+  },
+  "rotulos_prazo": {
+   "distintos": 46,
+   "rotulos": [
+    "antecedencia",
+    "antecedencia maxima",
+    "antecedencia minima",
+    "antecedencia minima para manifestacao contraria",
+    "antecedencia minima para manifestacao em contrario",
+    "efeito sobre prazos",
+    "efeito sobre prazos de pagamento",
+    "efeito sobre prazos e montantes de pagamento",
+    "inicio do prazo",
+    "novo prazo",
+    "prazo",
+    "prazo ate rta",
+    "prazo de apresentacao",
+    "prazo de conservacao",
+    "prazo de contagem",
+    "prazo de decadencia",
+    "prazo de disponibilidade",
+    "prazo de disponibilizacao eletronica",
+    "prazo de divulgacao",
+    "prazo de entrega do laudo tecnico",
+    "prazo de envio",
+    "prazo de guarda",
+    "prazo de inclusao",
+    "prazo de manutencao",
+    "prazo de pagamento",
+    "prazo de regularizacao",
+    "prazo de requisicao pela fiscalizacao",
+    "prazo de retencao",
+    "prazo de vencimento",
+    "prazo definido em",
+    "prazo definido por",
+    "prazo do laudo tecnico",
+    "prazo em caso de visita tecnica",
+    "prazo estabelecido em",
+    "prazo estabelecido por",
+    "prazo limite",
+    "prazo maximo",
+    "prazo maximo de comunicacao",
+    "prazo maximo de expedicao",
+    "prazo minimo",
+    "prazo minimo apos vencimento",
+    "prazo minimo de antecedencia",
+    "prazo observado",
+    "prazo para a distribuidora",
+    "prazo para exercicio",
+    "tipo de prazo"
+   ]
+  },
+  "qualificadores_vigencia": 82,
+  "cobertura_gatilhos": {
+   "triplas_deonticas": 11049,
+   "atribuidas_a_um_dispositivo": 9789,
+   "pares": 726,
+   "cobertos": 357,
+   "pct": 49.17,
+   "por_tipo": {
+    "condição": {
+     "pares": 172,
+     "cobertos": 116,
+     "pct": 67.44
+    },
+    "exceção": {
+     "pares": 83,
+     "cobertos": 26,
+     "pct": 31.33
+    },
+    "prazo": {
+     "pares": 243,
+     "cobertos": 173,
+     "pct": 71.19
+    },
+    "início": {
+     "pares": 228,
+     "cobertos": 42,
+     "pct": 18.42
+    }
+   }
+  },
+  "checkpoints": "output/pt_aneel_rag/checkpoints/run_1",
+  "referencias_soltas": {
+   "entidades": 1013,
+   "ocorrencias": 1707
+  },
+  "entidades_agentes": {
+   "distribuidora": {
+    "n": 41,
+    "ids": [
+     "ent_06181",
+     "ent_12370",
+     "ent_12389",
+     "ent_12390",
+     "ent_12399",
+     "ent_12409",
+     "ent_12424",
+     "ent_18009",
+     "ent_18010",
+     "ent_18011",
+     "ent_18012",
+     "ent_18013",
+     "ent_18014",
+     "ent_18015",
+     "ent_18016",
+     "ent_18017",
+     "ent_18018",
+     "ent_18019",
+     "ent_18020",
+     "ent_18021",
+     "ent_18022",
+     "ent_18023",
+     "ent_18024",
+     "ent_18025",
+     "ent_18026",
+     "ent_18027",
+     "ent_18028",
+     "ent_18029",
+     "ent_18030",
+     "ent_18031",
+     "ent_18032",
+     "ent_18033",
+     "ent_18034",
+     "ent_18035",
+     "ent_18036",
+     "ent_18037",
+     "ent_18038",
+     "ent_18042",
+     "ent_18066",
+     "ent_18068",
+     "ent_44862"
+    ]
+   },
+   "ccee": {
+    "n": 2,
+    "ids": [
+     "ent_10628",
+     "ent_14928"
+    ]
+   },
+   "aneel": {
+    "n": 2,
+    "ids": [
+     "ent_06306",
+     "ent_06755"
+    ]
+   }
+  }
+ },
+ "janelas_dev_legacy": {
+  "triplas_path": "tests/fixtures/regressao/extracao_legacy.jsonl",
+  "triplas": 678,
+  "um_dispositivo": {
+   "n": 0,
+   "pct": 0.0,
+   "origem": {}
+  },
+  "offsets_de_janela": {
+   "n": 678,
+   "pct": 100.0
+  },
+  "rotulos_prazo": {
+   "distintos": 3,
+   "rotulos": [
+    "antecedencia minima",
+    "inicio do prazo",
+    "prazo"
+   ]
+  },
+  "qualificadores_vigencia": 0,
+  "cobertura_gatilhos": {
+   "triplas_deonticas": 206,
+   "atribuidas_a_um_dispositivo": 195,
+   "pares": 47,
+   "cobertos": 22,
+   "pct": 46.81,
+   "por_tipo": {
+    "condição": {
+     "pares": 15,
+     "cobertos": 8,
+     "pct": 53.33
+    },
+    "exceção": {
+     "pares": 4,
+     "cobertos": 3,
+     "pct": 75.0
+    },
+    "prazo": {
+     "pares": 17,
+     "cobertos": 10,
+     "pct": 58.82
+    },
+    "início": {
+     "pares": 11,
+     "cobertos": 1,
+     "pct": 9.09
+    }
+   }
+  }
+ }
+}

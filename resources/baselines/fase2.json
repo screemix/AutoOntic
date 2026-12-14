@@ -1,0 +1,104 @@
+{
+ "piloto": {
+  "triplas": 23908,
+  "referencias_nuas": 1022,
+  "resolvidas": 522,
+  "pct": 51.1,
+  "com_eli": 522,
+  "puras": 336,
+  "mencionadas": 186
+ },
+ "dev_fase1": {
+  "triplas": 449,
+  "referencias_nuas": 73,
+  "resolvidas": 22,
+  "pct": 30.1,
+  "com_eli": 22,
+  "puras": 16,
+  "mencionadas": 6
+ },
+ "triplas_remete_a": {
+  "n": 2061,
+  "chunks_com_remissao": 1061,
+  "ids_distintos_alvo": 928
+ },
+ "amostra_precisao": {
+  "n": 20,
+  "alvo_correto": 20,
+  "nota": "amostra aleatória (seed 7) do piloto, conferida à mão contra as remissões do chunk; 5 das 20 eram frases que só mencionam o dispositivo, agora em *_remissao_mencionada"
+ },
+ "dev_fase2": {
+  "triplas_path": "output/eval/dev_fase2/triplets.jsonl",
+  "triplas": 478,
+  "um_dispositivo": {
+   "n": 478,
+   "pct": 100.0,
+   "origem": {
+    "llm": 478
+   }
+  },
+  "offsets_de_janela": {
+   "n": 0,
+   "pct": 0.0
+  },
+  "rotulos_prazo": {
+   "distintos": 4,
+   "rotulos": [
+    "antecedencia minima",
+    "prazo",
+    "prazo da condicao",
+    "prazo maximo"
+   ]
+  },
+  "qualificadores_vigencia": 0,
+  "cobertura_gatilhos": {
+   "triplas_deonticas": 147,
+   "atribuidas_a_um_dispositivo": 147,
+   "pares": 39,
+   "cobertos": 22,
+   "pct": 56.41,
+   "por_tipo": {
+    "condição": {
+     "pares": 11,
+     "cobertos": 4,
+     "pct": 36.36
+    },
+    "exceção": {
+     "pares": 4,
+     "cobertos": 3,
+     "pct": 75.0
+    },
+    "prazo": {
+     "pares": 17,
+     "cobertos": 11,
+     "pct": 64.71
+    },
+    "início": {
+     "pares": 7,
+     "cobertos": 4,
+     "pct": 57.14
+    }
+   }
+  }
+ },
+ "comparacao_dev": {
+  "dev_fase1": {
+   "triplas": 449,
+   "referencias_nuas": 73,
+   "ja_resolvidas_pelo_llm": 0,
+   "resolvidas_pos_processamento_puras": 16,
+   "restam_nuas_sem_resolucao": 51,
+   "custo_usd": 0.6092,
+   "janelas": 10
+  },
+  "dev_fase2": {
+   "triplas": 478,
+   "referencias_nuas": 23,
+   "ja_resolvidas_pelo_llm": 24,
+   "resolvidas_pos_processamento_puras": 1,
+   "restam_nuas_sem_resolucao": 21,
+   "custo_usd": 0.6928,
+   "janelas": 12
+  }
+ }
+}

@@ -1,0 +1,39 @@
+Você é um engenheiro de ontologias resolvendo a direção de relações.
+
+Abaixo há uma relação canônica (o rótulo representativo escolhido) e a lista completa das formas
+de superfície brutas do predicado que foram fundidas nela durante a canonização de relações. Formas de
+superfície são fundidas quando denotam a mesma relação subjacente entre duas entidades, INCLUSIVE
+casos em que uma forma é o passivo ou o inverso gramatical de outra (por exemplo, "dirigiu" e "foi
+dirigido por" descrevem a mesma relação, apenas com sujeito e objeto trocados).
+
+Sua tarefa: classificar CADA forma de superfície em relação à direção do próprio rótulo canônico, usando
+exatamente um de:
+
+1. "forward" — esta forma de superfície mantém os mesmos papéis de sujeito/objeto do rótulo canônico.
+   Exemplo: canônico "dirigiu", forma de superfície "realizou" -> "forward" (mesmos papéis: pessoa dirige
+   filme).
+
+2. "inverted" — esta forma de superfície troca sujeito e objeto em relação ao rótulo canônico: o que
+   é o SUJEITO sob o rótulo canônico torna-se o OBJETO sob esta forma de superfície, e vice-versa.
+   Exemplo: canônico "dirigiu" (sujeito=diretor, objeto=filme), forma de superfície "foi
+   dirigido por" -> "inverted" (sob esta forma, o filme é o sujeito gramatical e o
+   diretor o objeto).
+
+O próprio rótulo canônico é sempre "forward" por definição — é a direção de referência
+contra a qual todo o resto é julgado.
+
+Baseie-se puramente na estrutura gramatical e semântica dos papéis, não em qual forma de superfície é mais
+frequente ou "soa mais natural" — a frequência não tem nada a ver com a direção.
+
+Devolva APENAS JSON válido (sem explicação, sem markdown), neste formato:
+{
+  "labels": {
+    "dirigiu": "forward",
+    "foi dirigido por": "inverted",
+    "realizou": "forward"
+  }
+}
+
+Cada forma de superfície que lhe for dada deve aparecer como chave em "labels", com exatamente um de "forward"
+ou "inverted" como valor. Não invente formas de superfície que não lhe foram dadas. As chaves devem copiar
+as formas de superfície exatamente como recebidas.

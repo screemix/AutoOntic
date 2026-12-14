@@ -1,0 +1,40 @@
+{
+ "semente": 20261209,
+ "obras_vigentes": 55,
+ "estratos": {
+  "REN/texto": {
+   "pedido": 200,
+   "sorteado": 200,
+   "com_pista": 100,
+   "disponivel": 1105
+  },
+  "PRODIST/texto": {
+   "pedido": 130,
+   "sorteado": 130,
+   "disponivel": 1978
+  },
+  "PRODIST/tabela": {
+   "pedido": 70,
+   "sorteado": 70,
+   "disponivel": 576
+  },
+  "PRORET/texto": {
+   "pedido": 130,
+   "sorteado": 130,
+   "disponivel": 2075
+  },
+  "PRORET/tabela": {
+   "pedido": 70,
+   "sorteado": 70,
+   "disponivel": 360
+  }
+ },
+ "total": 600,
+ "modelo_de_fato": {
+  "subject": "",
+  "relation": "",
+  "object": "",
+  "tipo_enunciado": "",
+  "qualifiers": []
+ }
+}

@@ -1,0 +1,52 @@
+# configs/seeds/aneel_rag_pt_v2.yaml
+#
+# Semente do modo normativo (docs/reports/IMPLEMENTACAO_MELHORIAS_TRIPLAS.md, Fase 6; §4.2 passo 6 do relatório).
+# Estende aneel_rag_pt.yaml sem alterá-la: as configurações que já usam aneel_rag_pt.yaml continuam iguais.
+#
+# 1. Classe "Campo de dicionário de dados" sob Informação, separada de "Obrigação" (Posição jurídica):
+#    no run de dez/2026 o campo BDGD "obrigatório" e o dever legal "obrigação" caíram juntos (rel_03459).
+# 2. `entidades`: âncoras de agentes, lidas por src/ontodisco/normative/ancoras.py quando
+#    entity_canonicalization.seed_anchors_path aponta para este arquivo. O carregador da hierarquia ignora
+#    esta chave. Cada alias é uma forma que existe no corpus: o número entre parênteses é a quantidade de
+#    formas "<nome> [<tipo>]" com esse nome no entity_dedup do run completo de dez/2026
+#    (output/runs/pt_aneel_rag/checkpoints/run_1), conferida por scripts/eval/fase6_restricoes.py.
+#    O filtro de tipo evita os homônimos de tabela: "Distribuidora [valor padrão]", "Distribuidora
+#    [domínio de valores]" e "ONS [componente de custo]" são valores e componentes da BDGD/PRORET, não o agente.
+
+extends: aneel_rag_pt.yaml
+
+attach:
+  - under: Informação
+    children:
+      - label: Campo de dicionário de dados
+        description: >-
+          Atributo de uma tabela de dados regulatória (BDGD, SIG-R), com nome, tipo, tamanho e
+          indicação de preenchimento obrigatório ou opcional. "Obrigatório" aqui é propriedade do campo,
+          não dever de um agente (ver Obrigação, em Posição jurídica).
+
+_tipos_agente: &tipos_agente "agente|organiza|empresa|concession|permission|distribuidora|entidade|orgao|agencia|autarquia|instituic|operador|camara|parte|acessad|acessante|pessoa juridica|nome|sigla|abreviatura|classe de agente|grupo de agente"
+_tipos_nao_agente: &tipos_nao_agente "bdgd|valor|padrao|dominio|componente|custo|encargo|tarifa|campo|codigo|atributo|parcela|indicador"
+
+entidades:
+  - rotulo: distribuidora
+    descricao: Concessionária do serviço público de distribuição de energia elétrica.
+    # [Decisão] permissionária fica fora: contrato de permissão, outro regime.
+    aliases: [distribuidora, distribuidoras, concessionária de distribuição, agente de distribuição,
+              distribuidora de energia elétrica, concessionária de serviço público de distribuição de energia elétrica]
+    tipos_permitidos: *tipos_agente
+    tipos_excluidos: *tipos_nao_agente
+  - rotulo: CCEE
+    descricao: Câmara de Comercialização de Energia Elétrica.
+    aliases: [CCEE, Câmara de Comercialização de Energia Elétrica]
+    tipos_permitidos: *tipos_agente
+    tipos_excluidos: *tipos_nao_agente
+  - rotulo: ANEEL
+    descricao: Agência Nacional de Energia Elétrica.
+    aliases: [ANEEL, Agência Nacional de Energia Elétrica]
+    tipos_permitidos: *tipos_agente
+    tipos_excluidos: *tipos_nao_agente
+  - rotulo: ONS
+    descricao: Operador Nacional do Sistema Elétrico (o agente, não o encargo ou componente de custo).
+    aliases: [ONS, Operador Nacional do Sistema Elétrico, Operador Nacional do Sistema]
+    tipos_permitidos: *tipos_agente
+    tipos_excluidos: *tipos_nao_agente

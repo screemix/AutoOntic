@@ -1,0 +1,143 @@
+{
+ "veto": {
+  "run_completo": {
+   "relacoes_antes": 3856,
+   "relacoes_depois": 4011,
+   "formas_separadas": 278,
+   "por_regra": {
+    "modalidade": 229,
+    "polaridade": 40,
+    "direção": 9
+   },
+   "unioes_regencia": 9,
+   "grupos_afetados": 152
+  },
+  "piloto": {
+   "relacoes_antes": 1861,
+   "relacoes_depois": 1906,
+   "formas_separadas": 83,
+   "por_regra": {
+    "modalidade": 66,
+    "polaridade": 17
+   },
+   "unioes_regencia": 2,
+   "grupos_afetados": 47
+  }
+ },
+ "qualificadores_piloto_legacy": {
+  "ocorrencias": 13474,
+  "rotulos_distintos": 614,
+  "mapeadas": 2837,
+  "pct_mapeadas": 21.1,
+  "modalidade_homonimo_bdgd": 780,
+  "por_rotulo_canonico": {
+   "base normativa": 1193,
+   "condição": 981,
+   "modalidade": 780,
+   "prazo": 291,
+   "destinatário": 221,
+   "exceção": 102,
+   "início do prazo": 45,
+   "vigência início": 4
+  },
+  "nao_mapeados_top": {
+   "grupo": 1540,
+   "tipo": 513,
+   "obrigatório": 432,
+   "unidade": 366,
+   "descrição": 294,
+   "padrão": 283,
+   "tamanho máximo": 255,
+   "posição": 255,
+   "finalidade": 246,
+   "periodicidade": 212,
+   "item": 185,
+   "tipo de valoração": 160,
+   "especificação": 158,
+   "número de ordem": 156,
+   "coluna": 150,
+   "código": 146,
+   "período": 138,
+   "início": 121,
+   "aplicável a": 119,
+   "tipo de dado": 116,
+   "faixa de DEC ou FEC": 108,
+   "indicador": 105,
+   "peso": 100,
+   "aplica-se a": 90,
+   "momento": 88
+  }
+ },
+ "definicoes_amostra": {
+  "pares_ruins": {
+   "n": 6,
+   "cos_sem_definicao": {
+    "obrigatório × obrigação": 0.896,
+    "observação × deve observar": 0.738,
+    "pode suspender fornecimento com aviso prévio × pode suspender fornecimento sem aviso prévio": 0.971,
+    "faturamento quando não atingido o limite mínimo × faturamento quando ultrapassado o limite máximo": 0.976,
+    "responsável por × responsável": 0.836,
+    "deve atender a × tensão de operação": 0.594
+   },
+   "cos_com_definicao": {
+    "obrigatório × obrigação": 0.656,
+    "observação × deve observar": 0.772,
+    "pode suspender fornecimento com aviso prévio × pode suspender fornecimento sem aviso prévio": 0.923,
+    "faturamento quando não atingido o limite mínimo × faturamento quando ultrapassado o limite máximo": 0.953,
+    "responsável por × responsável": 0.82,
+    "deve atender a × tensão de operação": 0.601
+   },
+   "media_sem": 0.835,
+   "media_com": 0.787,
+   "acima_do_limiar_sem": 2,
+   "acima_do_limiar_com": 2
+  },
+  "pares_bons": {
+   "n": 5,
+   "cos_sem_definicao": {
+    "deve atender × deve atender a": 0.731,
+    "deve atender a × deve ser atendida por": 0.91,
+    "responsável por × responsável por realizar": 0.899,
+    "observa × observado": 0.844,
+    "obrigatório × obrigatório para": 0.971
+   },
+   "cos_com_definicao": {
+    "deve atender × deve atender a": 0.65,
+    "deve atender a × deve ser atendida por": 0.658,
+    "responsável por × responsável por realizar": 0.783,
+    "observa × observado": 0.817,
+    "obrigatório × obrigatório para": 0.755
+   },
+   "media_sem": 0.871,
+   "media_com": 0.733,
+   "acima_do_limiar_sem": 2,
+   "acima_do_limiar_com": 0
+  },
+  "limiar_relacoes": 0.9,
+  "formas_definidas": 357,
+  "formas_pedidas": 357,
+  "exemplos_definicao": {
+   "obrigatório": "O campo (sujeito) deve ser preenchido com o indicador, valor lógico ou valor indicado como objeto; preenchimento exigido.",
+   "obrigação": "O agente (sujeito) tem a obrigação de cumprir o objeto, que é obrigação, procedimento, ação ou conduta.",
+   "observação": "O sujeito (informação) tem como observação o objeto indicado, como descrição ou prazo de guarda ou retenção; relação de conteúdo, não de dever.",
+   "deve observar": "O sujeito tem o dever de seguir ou respeitar a norma, codificação, fator ou dispositivo normativo indicado como objeto.",
+   "pode suspender fornecimento com aviso prévio": "O sujeito pode suspender o fornecimento somente após aviso prévio; permissão condicionada à comunicação antecipada.",
+   "pode suspender fornecimento sem aviso prévio": "O sujeito pode suspender o fornecimento sem necessidade de aviso prévio; permissão sem exigência de comunicação, oposta à versão com aviso.",
+   "faturamento quando não atingido o limite mínimo": "O agente (sujeito) fatura pela base de faturamento indicada quando não atinge o limite mínimo; cobrança abaixo do piso.",
+   "faturamento quando ultrapassado o limite máximo": "O agente (sujeito) fatura pela base de faturamento indicada quando ultrapassa o limite máximo; cobrança acima do teto, oposta à de limite mínimo."
+  },
+  "custo_usd": 0.0291,
+  "tokens": {
+   "prompt": 26216,
+   "completion": 49337
+  },
+  "nota_custo": "primeira execução (Haiku 5.5, relation_dedup); as reexecuções usaram o cache output/eval/fase5_definicoes.json"
+ },
+ "veto_amostra_manual": {
+  "n_grupos": 30,
+  "seed": 31,
+  "aceitaveis": 25,
+  "questionaveis": 5,
+  "nota": "separações por modalidade (fato x dever) contadas como corretas por desenho; 3 das 5 questionáveis corrigidas depois da amostra (passiva + por; responsável por = dever)"
+ }
+}

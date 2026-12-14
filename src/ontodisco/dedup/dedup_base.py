@@ -1,0 +1,1405 @@
+"""
+Shared Deduplication Infrastructure
+====================================
+
+Base module for surface-form deduplication. Provides:
+  - ContrieverEmbedder — dense embedding via Meta's Contriever or ai-forever/FRIDA
+  - normalize_label    — Unicode NFKC + lowercase + whitespace collapse
+  - morph_key          — Portuguese accent/plural-insensitive candidate key
+  - cluster_hdbscan    — HDBSCAN-based candidate clustering
+  - verify_clusters_with_llm — LLM merge/split verification loop
+  - deduplicate()      — the shared 4-step pipeline (embed → HDBSCAN → LLM → build)
+
+Both type_dedup.py and entity_dedup.py are thin wrappers around this module.
+"""
+
+from __future__ import annotations
+
+import unicodedata
+import logging
+import threading
+import weakref
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass, field
+from typing import Callable, Mapping, Optional
+
+import numpy as np
+from sklearn.cluster import HDBSCAN
+from sklearn.metrics.pairwise import cosine_distances
+from tqdm import tqdm
+
+from src.ontodisco.logging_config import progress_enabled
+from src.ontodisco.llm.usage_gate import UsageLimitError
+
+import torch
+from transformers import AutoTokenizer, AutoModel, T5EncoderModel
+import dotenv
+dotenv.load_dotenv()
+import os
+
+logger = logging.getLogger(__name__)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  Data Structures
+# ═══════════════════════════════════════════════════════════════════════════════
+
+@dataclass
+class CanonicalItem:
+    """One canonical item after deduplication (base for types and entities)."""
+    item_id: str
+    canonical_label: str
+    count_per_normalized: int = 0
+    surface_forms: list[str] = field(default_factory=list)
+    surface_form_counts: dict[str, int] = field(default_factory=lambda: defaultdict(int))
+
+
+@dataclass
+class DeduplicationResult:
+    """Full output of a deduplication step."""
+    items: dict[str, CanonicalItem]       # item_id → CanonicalItem
+    surface_to_id: dict[str, str]         # raw surface form → item_id
+    num_raw: int = 0
+    num_canonical: int = 0
+    reduction_pct: float = 0.0
+    normalized_to_raws: dict[str, set[str]] = field(default_factory=dict)
+    surface_form_counts: dict[str, int] = field(default_factory=lambda: defaultdict(int))
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  Contriever Embedding
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# Known encoder families: (substring of the lower-cased model id, pooling, prefix).
+# First match wins. pooling is "mean", "cls" or "last_token". Anything not
+# listed falls back to mean pooling with no prefix (Contriever / mcontriever).
+# Prefixes are the symmetric-similarity ones from each model card, since dedup
+# compares surface forms with each other, not queries with passages.
+_QWEN3_INSTRUCTION = (
+    "Instruct: Retrieve semantically equivalent terms, including abbreviations "
+    "and their expansions\nQuery: "
+)
+EMBEDDING_FAMILIES: tuple[tuple[str, str, str], ...] = (
+    ("frida", "cls", "paraphrase: "),
+    ("bge-m3", "cls", ""),
+    ("gte-multilingual", "cls", ""),
+    ("multilingual-e5-large-instruct", "mean", _QWEN3_INSTRUCTION),
+    ("e5-", "mean", "query: "),
+    ("qwen3-embedding", "last_token", _QWEN3_INSTRUCTION),
+)
+POOLING_MODES = ("mean", "cls", "last_token")
+
+
+def resolve_embedding_spec(
+    model_name: str,
+    pooling: Optional[str] = None,
+    prefix: Optional[str] = None,
+) -> tuple[str, str]:
+    """Pooling and text prefix for `model_name`; explicit arguments win."""
+    lowered = model_name.lower()
+    family_pooling, family_prefix = "mean", ""
+    for needle, fam_pooling, fam_prefix in EMBEDDING_FAMILIES:
+        if needle in lowered:
+            family_pooling, family_prefix = fam_pooling, fam_prefix
+            break
+    resolved_pooling = pooling or family_pooling
+    if resolved_pooling not in POOLING_MODES:
+        raise ValueError(f"pooling must be one of {POOLING_MODES}, got {resolved_pooling!r}")
+    return resolved_pooling, family_prefix if prefix is None else prefix
+
+
+class ContrieverEmbedder:
+    """
+    Embeds text strings for deduplication/clustering.
+
+    Pooling and task prefix come from `EMBEDDING_FAMILIES` via the model id,
+    and can be overridden with `pooling` / `prefix` (YAML:
+    embedding.pooling / embedding.prefix):
+      - Contriever / facebook/mcontriever and any unknown model: mean pooling,
+        no prefix.
+      - ai-forever/FRIDA: T5 encoder, CLS pooling, "paraphrase: " prefix.
+      - BAAI/bge-m3, Alibaba-NLP/gte-multilingual-base: CLS pooling.
+      - intfloat/multilingual-e5-*: mean pooling, "query: " (or an
+        instruction for the -instruct variant).
+      - Qwen/Qwen3-Embedding-*: last-token pooling with an instruction.
+
+    All outputs are L2-normalised.
+    """
+
+    _FRIDA_PREFIX = "paraphrase: "
+
+    def __init__(
+        self,
+        model_name: str = "facebook/contriever",
+        device: str = None,
+        pooling: Optional[str] = None,
+        prefix: Optional[str] = None,
+    ):
+        if device is None:
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+        self.device = device
+        self.model_name = model_name
+        self.is_frida = "frida" in model_name.lower()
+        self.pooling, self.prefix = resolve_embedding_spec(model_name, pooling, prefix)
+
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name)
+        # Prefer safetensors, but don't make the whole pipeline depend on HF's
+        # safetensors-convert Space being up: when a cached revision ships only
+        # pytorch_model.bin, use_safetensors=True makes transformers POST to
+        # that Space and parse its response, which fails with an opaque
+        # JSONDecodeError whenever the service is down or rate-limiting --
+        # aborting a multi-hour run before the first LLM call. Fall back to the
+        # already-cached .bin weights instead.
+        load_kwargs = dict(trust_remote_code=True, token=os.getenv("HF_KEY"))
+        model_cls = T5EncoderModel if self.is_frida else AutoModel
+        try:
+            self.model = model_cls.from_pretrained(model_name, use_safetensors=True, **load_kwargs)
+        except Exception as exc:
+            logger.warning(
+                "Loading %s with use_safetensors=True failed (%s: %s); retrying without it",
+                model_name, type(exc).__name__, exc,
+            )
+            self.model = model_cls.from_pretrained(model_name, **load_kwargs)
+        self.model = self.model.to(self.device)
+        self.model.eval()
+        self.api_key = os.getenv("HF_KEY")
+
+    @staticmethod
+    def _last_token_pool(
+        last_hidden_state: torch.Tensor,
+        attention_mask: torch.Tensor,
+    ) -> torch.Tensor:
+        # Works for left and right padding: with left padding the last column
+        # is always a real token; otherwise index each row's last real token.
+        if bool(attention_mask[:, -1].all()):
+            return last_hidden_state[:, -1]
+        lengths = attention_mask.sum(dim=1) - 1
+        rows = torch.arange(last_hidden_state.size(0), device=last_hidden_state.device)
+        return last_hidden_state[rows, lengths]
+
+    def _mean_pool(
+        self,
+        last_hidden_state: torch.Tensor,
+        attention_mask: torch.Tensor,
+    ) -> torch.Tensor:
+        mask_expanded = attention_mask.unsqueeze(-1).expand(last_hidden_state.size()).float()
+        sum_embeddings = torch.sum(last_hidden_state * mask_expanded, dim=1)
+        sum_mask = mask_expanded.sum(dim=1).clamp(min=1e-9)
+        return sum_embeddings / sum_mask
+
+    @torch.no_grad()
+    def embed(self, texts: list[str], batch_size: int = 64) -> np.ndarray:
+        all_embeddings = []
+
+        for i in range(0, len(texts), batch_size):
+            batch = texts[i : i + batch_size]
+            if self.prefix:
+                batch = [self.prefix + t for t in batch]
+
+            inputs = self.tokenizer(
+                batch,
+                padding=True,
+                truncation=True,
+                max_length=512,
+                return_tensors="pt",
+            ).to(self.device)
+
+            outputs = self.model(**inputs)
+            if self.pooling == "cls":
+                embeddings = outputs.last_hidden_state[:, 0]
+            elif self.pooling == "last_token":
+                embeddings = self._last_token_pool(outputs.last_hidden_state, inputs["attention_mask"])
+            else:
+                embeddings = self._mean_pool(outputs.last_hidden_state, inputs["attention_mask"])
+            embeddings = torch.nn.functional.normalize(embeddings, p=2, dim=1)
+            all_embeddings.append(embeddings.float().cpu().numpy())
+
+        return np.concatenate(all_embeddings, axis=0)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  Text Normalisation
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def normalize_label(label: str) -> str:
+    """
+    Normalise a raw surface form: Unicode NFKC, lowercase, whitespace collapse.
+    """
+    text = unicodedata.normalize("NFKC", label)
+    text = text.lower()
+    text = " ".join(text.split())
+    return text
+
+
+# Portuguese plural → singular, tried in order on each word of 4+ letters.
+# Deliberately conservative: a miss only costs an LLM-verified candidate pair,
+# never an automatic merge (see merge_clusters_by_morph_key).
+_PT_PLURAL_RULES: tuple[tuple[str, str], ...] = (
+    ("ões", "ão"), ("ães", "ão"), ("ãos", "ão"),
+    ("éis", "el"), ("eis", "el"), ("óis", "ol"), ("ais", "al"),
+    ("res", "r"), ("zes", "z"), ("ns", "m"),
+    ("as", "a"), ("es", "e"), ("os", "o"),
+)
+
+
+# Strict variant for matches nobody verifies (seed adoption): only regular
+# plurals, words of 5+ letters, and no words whose singular also ends in -s.
+_PT_STRICT_RULES: tuple[tuple[str, str], ...] = (
+    ("ões", "ão"), ("ães", "ão"), ("as", "a"), ("es", "e"), ("os", "o"),
+)
+_PT_STRICT_KEEP = frozenset({"simples", "meses", "países", "paises", "vezes", "gerais", "lápis", "ônibus"})
+
+
+def _fold_accents(text: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", text) if not unicodedata.combining(c))
+
+
+def _pt_singular(word: str, strict: bool = False) -> str:
+    if len(word) < (5 if strict else 4) or not word.isalpha() or (strict and word in _PT_STRICT_KEEP):
+        return word
+    for suffix, replacement in _PT_STRICT_RULES if strict else _PT_PLURAL_RULES:
+        if word.endswith(suffix):
+            if strict and suffix == "es" and word[-3] in "rzsl":
+                return word  # "indicadores", "luzes": the singular drops -es, not -s
+            return word[: -len(suffix)] + replacement
+    return word
+
+
+def morph_key(label: str, language: str | None, strict: bool = False) -> str:
+    """Auxiliary match key that ignores inflection and diacritics.
+
+    Only Portuguese is handled (accent folding + per-word plural→singular);
+    other languages return ``normalize_label(label)`` unchanged. The key is
+    never shown or stored as a label. The default (broad) key only proposes
+    candidates the LLM verifier still has to confirm, so it may over-merge
+    ("mais" ~ "mal"). ``strict=True`` is for matches nobody verifies, such as
+    a seed class adopting a corpus class written in the plural
+    ("distribuidoras" ~ "distribuidora"): regular plurals only.
+    """
+    norm = normalize_label(label)
+    if (language or "").lower() != "pt":
+        return norm
+    return _fold_accents(" ".join(_pt_singular(w, strict) for w in norm.split()))
+
+
+def merge_clusters_by_morph_key(
+    language: str | None,
+    then: Callable[[dict[int, list[str]]], dict[int, list[str]]] | None = None,
+) -> Callable[[dict[int, list[str]]], dict[int, list[str]]] | None:
+    """Cluster post-processor: union candidate clusters whose members share a
+    ``morph_key`` (e.g. "unidades consumidoras" and "unidade consumidora"),
+    then apply ``then``. Returns ``then`` unchanged for languages without a
+    morphological key, so English/Russian behaviour is untouched."""
+    if (language or "").lower() != "pt":
+        return then
+
+    def _postprocess(clusters: dict[int, list[str]]) -> dict[int, list[str]]:
+        parent = {cid: cid for cid in clusters}
+
+        def find(cid: int) -> int:
+            while parent[cid] != cid:
+                parent[cid] = parent[parent[cid]]
+                cid = parent[cid]
+            return cid
+
+        owner: dict[str, int] = {}
+        for cid, members in clusters.items():
+            for member in members:
+                key = morph_key(member, language)
+                if key in owner:
+                    a, b = find(owner[key]), find(cid)
+                    if a != b:
+                        parent[max(a, b)] = min(a, b)
+                else:
+                    owner[key] = cid
+        merged: dict[int, list[str]] = defaultdict(list)
+        for cid in sorted(clusters):
+            merged[find(cid)].extend(clusters[cid])
+        merged = dict(merged)
+        if len(merged) < len(clusters):
+            logger.info("Morphological key merged %d candidate clusters into %d",
+                        len(clusters), len(merged))
+        return then(merged) if then is not None else merged
+
+    return _postprocess
+
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  HDBSCAN Clustering
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def cluster_hdbscan(
+    embeddings: np.ndarray,
+    threshold: float = 0.8,
+    *,
+    min_cluster_size: int = 2,
+    min_samples: int = 1,
+    dense_limit: int = 8000,
+    sparse_k: int = 20,
+    groups_key: Optional[list] = None,
+) -> np.ndarray:
+    """
+    groups_key (optional, one hashable per point): points sharing a key are
+    never linked directly -- used where same-key pairs were already judged
+    upstream (Stage C only compares entities of DIFFERENT types).
+
+    Above `dense_limit` points the n x n distance matrix HDBSCAN needs does
+    not fit in memory (53,611 points = 10.7 GiB float32, measured), so the
+    pool is clustered sparsely instead -- see _cluster_sparse_threshold.
+
+    Cluster embeddings using HDBSCAN, parameterised to approximate the
+    "merge if cosine similarity >= threshold" semantics, while additionally letting
+    variable-density substructure *within* that threshold band form separate
+    clusters instead of one fixed global cut.
+
+    Args:
+        embeddings:       (N, D) array of L2-normalised embeddings.
+        threshold:        Cosine *similarity* threshold. Converted internally to
+                           `cluster_selection_epsilon = 1 - threshold` (a cosine
+                           *distance*): pairs farther apart than this can never
+                           land in the same cluster, but within it HDBSCAN is
+                           free to find whatever locally-stable groupings exist.
+        min_cluster_size: HDBSCAN's minimum cluster size (clamped to >= 2 --
+                           HDBSCAN itself requires this).
+        min_samples:      HDBSCAN's core-distance neighbour count. Left at 1
+                           (the most permissive setting available) to stay
+                           close to a flat pairwise-threshold merge rather than
+                           imposing a density requirement no HAC/FAISS call
+                           site here ever needed.
+
+    `allow_single_cluster=True` is required: HDBSCAN's default rejects a
+    pool that has no viable sub-split at the very top of its internal
+    hierarchy and marks EVERY point as noise instead of calling it one
+    cluster -- verified empirically (not a hypothetical edge case) to
+    otherwise silently noise-out an entire well-formed group of 5+
+    near-duplicate labels that obviously belong together.
+
+    Points HDBSCAN leaves unclustered (label -1, "noise") become their own
+    singleton cluster in the returned labels, matching every other cluster_fn
+    in this pipeline: unclustered means "no confident merge partner", not
+    "dropped".
+
+    Returns:
+        Array of integer cluster labels, shape (N,).
+    """
+    n = len(embeddings)
+    if n <= 1:
+        return np.zeros(n, dtype=int)
+    codes = None
+    if groups_key is not None:
+        _, codes = np.unique(np.asarray([str(k) for k in groups_key]), return_inverse=True)
+    if n > dense_limit:
+        return _cluster_sparse_threshold(embeddings, threshold, k=sparse_k, codes=codes)
+
+    distance_matrix = cosine_distances(embeddings).astype(np.float64)
+    if codes is not None:
+        distance_matrix[codes[:, None] == codes[None, :]] = 2.0   # max cosine distance
+    np.fill_diagonal(distance_matrix, 0.0)
+    epsilon = max(0.0, 1.0 - threshold)
+
+    clusterer = HDBSCAN(
+        metric="precomputed",
+        min_cluster_size=max(2, min_cluster_size),
+        min_samples=min_samples,
+        cluster_selection_epsilon=epsilon,
+        allow_single_cluster=True,
+    )
+    raw_labels = clusterer.fit_predict(distance_matrix)
+
+    labels = raw_labels.copy()
+    next_id = int(labels.max()) + 1 if (labels >= 0).any() else 0
+    for i in range(n):
+        if labels[i] == -1:
+            labels[i] = next_id
+            next_id += 1
+    return labels
+
+
+def _cluster_sparse_threshold(
+    embeddings: np.ndarray, threshold: float, *, k: int = 20, block: int = 1024,
+    codes: Optional[np.ndarray] = None,
+) -> np.ndarray:
+    """Memory-bounded clustering for pools too large for a dense matrix:
+    connect each point to its k nearest neighbours whose cosine similarity is
+    >= threshold, and return the connected components -- the literal "merge if
+    cosine similarity >= threshold" rule HDBSCAN approximates, without
+    HDBSCAN's density refinement. Similarities are computed one block of rows
+    at a time (block x n floats), never n x n. Oversized components are still
+    capped downstream by verify_clusters_with_llm's max_cluster_size
+    sub-batching and stitching."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    x = np.asarray(embeddings, dtype=np.float32)
+    norms = np.linalg.norm(x, axis=1, keepdims=True)
+    x = x / np.where(norms == 0, 1.0, norms)
+    n = len(x)
+    k = max(1, min(k, n - 1))
+    rows, cols = [], []
+    for start in range(0, n, block):
+        sims = x[start:start + block] @ x.T            # (b, n)
+        idx = np.arange(start, min(start + block, n))
+        sims[np.arange(len(idx)), idx] = -np.inf       # no self-loops
+        if codes is not None:                          # only pairs with different keys
+            sims[codes[idx][:, None] == codes[None, :]] = -np.inf
+        top = np.argpartition(-sims, k - 1, axis=1)[:, :k]
+        top_sims = np.take_along_axis(sims, top, axis=1)
+        keep = top_sims >= threshold
+        rows.append(np.repeat(idx, k)[keep.ravel()])
+        cols.append(top[keep])
+    r, c = np.concatenate(rows), np.concatenate(cols)
+    graph = coo_matrix((np.ones(len(r), dtype=np.int8), (r, c)), shape=(n, n))
+    n_comp, labels = connected_components(graph, directed=False)
+    logger.info("Sparse threshold clustering: %d points, %d edges (k=%d, sim>=%.2f) -> %d clusters",
+                n, len(r), k, threshold, n_comp)
+    return labels.astype(int)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  LLM Verification
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def _parse_cluster_response(
+    groups: Optional[list],
+    exc: Optional[BaseException],
+    members: list[str],
+    cluster_id,
+) -> list[tuple[str, list[str]]]:
+    """Turn one raw LLM response (or exception) for one cluster into
+    [(canonical_label, [matched_members]), ...], with every fallback
+    verify_clusters_with_llm has always had: a failed call or unparseable
+    response keeps the HDBSCAN grouping as one group; a label the LLM
+    returned but that doesn't match any input member is kept as-is; a
+    member the LLM silently dropped from every group becomes its own
+    singleton. Shared by the normal per-cluster path and the oversized-
+    cluster stitching call below, so both get identical robustness.
+
+    Guarantee: never returns more than len(members) groups, AND never returns
+    a given input member in more than one group -- so the total member count
+    summed across every returned group is always <= len(members) too, not
+    just the group count. This is what lets deduplicate_with_rounds()'s
+    convergence check ("a round produced no further reduction") mean
+    anything -- HDBSCAN partitions each round's pool labels across clusters,
+    so if every cluster's own output is bounded by its own input size, the
+    round's total output is bounded by the round's total input, and pool
+    size can only shrink or hold steady, never grow. .)
+    """
+    # UNVERIFIED CLUSTERS MUST NOT MERGE. HDBSCAN is candidate GENERATION, not a
+    # merge decision -- it groups by embedding proximity, which for e.g. country
+    # names or person names is high across genuinely distinct entities. The LLM
+    # call is the only thing that ever decides "these are the same". So when that
+    # call fails or its response can't be parsed, the honest outcome is "unknown",
+    # and this module's stated policy (see cluster_entity_names.txt: "when in
+    # doubt, keep entities SEPARATE") makes the safe direction SPLIT, not merge.
+
+    if exc is not None:
+        logger.exception(
+            "LLM verification failed for cluster %s (%d members), keeping them SEPARATE "
+            "(unverified clusters are never merged)", cluster_id, len(members), exc_info=exc,
+        )
+        return [(m, [m]) for m in members]
+
+    if not groups:
+        if groups is not None:
+            logger.warning(
+                "Could not parse LLM response for cluster %s (%d members), keeping them SEPARATE",
+                cluster_id, len(members),
+            )
+        return [(m, [m]) for m in members]
+
+    # Validate every group up front -- a single malformed group (missing
+    # canonical_label/members) makes the whole response's structure
+    # suspect, and partially trusting it risks the fallback below
+    # duplicating members a valid sibling group already claimed. Falling
+    # back once for the whole response, rather than once per malformed
+    # group, is what keeps the "at most len(members) groups" guarantee
+    # unconditional instead of merely typical.
+    # Shape checks first: a bare string group, a non-list "members" or a
+    # non-string member used to raise AttributeError here, outside any try
+    # (laudo pt_aneel_rag, crítica 13).
+    if not isinstance(groups, list) or not all(
+        isinstance(g, dict) and isinstance(g.get("members"), list)
+        and all(isinstance(m, str) for m in g["members"])
+        and isinstance(g.get("canonical_label"), str)
+        for g in groups
+    ):
+        logger.warning(
+            "Malformed LLM response shape for cluster %s (%d members), keeping them SEPARATE",
+            cluster_id, len(members),
+        )
+        return [(m, [m]) for m in members]
+
+    for group in groups:
+        if not group.get("canonical_label") or not group.get("members"):
+            logger.warning(
+                "Malformed group in LLM response for cluster %s (%d members), keeping them SEPARATE",
+                cluster_id, len(members),
+            )
+            return [(m, [m]) for m in members]
+
+    result: list[tuple[str, list[str]]] = []
+    claimed: set[str] = set()
+    members_lower = {m.lower(): m for m in members}
+
+    for group in groups:
+        canonical = group["canonical_label"]
+        matched_members = []
+        for gm in group["members"]:
+            gm_lower = gm.lower().strip()
+            if gm_lower in claimed:
+                logger.warning(
+                    "LLM assigned label %r to more than one group for cluster %s; "
+                    "keeping its first assignment, dropping the duplicate",
+                    gm, cluster_id,
+                )
+                continue
+            claimed.add(gm_lower)
+            if gm_lower in members_lower:
+                matched_members.append(members_lower[gm_lower])
+            else:
+                logger.warning(
+                    "LLM returned label %r not matching any cluster %s member %s; "
+                    "keeping LLM form as-is",
+                    gm, cluster_id, members,
+                )
+                matched_members.append(gm)
+        if matched_members:
+            result.append((canonical.lower().strip(), matched_members))
+
+    for member in members:
+        if member.lower().strip() not in claimed:
+            logger.warning("LLM dropped label '%s' from cluster %s, adding as singleton", member, cluster_id)
+            result.append((member, [member]))
+
+    if len(result) > len(members):
+        # Unconditional safety net: whatever pathological shape the LLM's
+        # groups took (e.g. hallucinated extra groups with no real
+        # members), never let this cluster's own output exceed its own
+        # input size -- see the guarantee in the docstring above.
+        # Same direction rule as the failure paths above, and if anything more
+        # clear-cut: a response with MORE groups than members was splitting
+        # aggressively, so collapsing it into one merged item inverts the only
+        # signal the LLM actually gave. Keep them separate.
+        logger.warning(
+            "LLM response for cluster %s produced %d groups from %d input members "
+            "(more groups than members); keeping them SEPARATE",
+            cluster_id, len(result), len(members),
+        )
+        return [(m, [m]) for m in members]
+
+    return result
+
+
+# Verdicts already returned by each verifier, keyed by
+# (surface_form_type, frozenset(members), frozenset(context items)). Merge
+# rounds re-cluster mostly the same labels, so a cluster the LLM already
+# judged (usually rejected) comes back unchanged in the next round; reusing
+# the verdict skips that call. Held per verifier object, so it lives as long
+# as one pipeline run and never leaks across runs or test doubles.
+_VERDICT_CACHE: "weakref.WeakKeyDictionary[object, dict]" = weakref.WeakKeyDictionary()
+_VERDICT_LOCK = threading.Lock()
+
+
+def _verdict_cache_for(llm_verifier: object) -> Optional[dict]:
+    try:
+        with _VERDICT_LOCK:
+            return _VERDICT_CACHE.setdefault(llm_verifier, {})
+    except TypeError:  # not weak-referenceable (e.g. None): no cache
+        return None
+
+
+def bind_verdict_cache(llm_verifier: object, store: dict) -> None:
+    """Make `store` (e.g. a dict inside a resumable progress pickle) the
+    verifier's verdict cache, so verdicts survive a crash and a restart.
+    Entries already cached in memory are merged into it."""
+    try:
+        with _VERDICT_LOCK:
+            store.update(_VERDICT_CACHE.get(llm_verifier, {}))
+            _VERDICT_CACHE[llm_verifier] = store
+    except TypeError:
+        pass
+
+
+# Optional process-wide hooks for long verify loops (set by a caller such as
+# entity_dedup for the duration of one run, then cleared):
+# - _LLM_GATE bounds concurrent LLM calls across verify loops running in
+#   parallel threads (several Stage C buckets at once);
+# - _CHECKPOINT is called every _CHECKPOINT_EVERY completed calls, so a
+#   multi-hour loop persists its verdicts before it returns.
+_LLM_GATE: Optional[threading.BoundedSemaphore] = None
+_CHECKPOINT: Optional[Callable[[], None]] = None
+_CHECKPOINT_EVERY = 200
+
+
+def configure_verify_hooks(max_concurrent_calls: Optional[int] = None,
+                           checkpoint: Optional[Callable[[], None]] = None,
+                           every: int = 200) -> None:
+    global _LLM_GATE, _CHECKPOINT, _CHECKPOINT_EVERY
+    _LLM_GATE = threading.BoundedSemaphore(max_concurrent_calls) if max_concurrent_calls else None
+    _CHECKPOINT, _CHECKPOINT_EVERY = checkpoint, max(1, every)
+
+
+def _gated(fn, *args, **kwargs):
+    gate = _LLM_GATE
+    if gate is None:
+        return fn(*args, **kwargs)
+    with gate:
+        return fn(*args, **kwargs)
+
+
+_NEIGHBOR_ORDER_MAX = 6000
+
+
+def _neighbor_order(members: list[str], embeddings: Mapping[str, np.ndarray] | None) -> list[str]:
+    """Order members along a greedy nearest-neighbour chain (start at the
+    alphabetically first label, always step to the most similar unvisited
+    one), so contiguous slices hold similar labels. Falls back to
+    alphabetical order without embeddings, when any member lacks one, or
+    above _NEIGHBOR_ORDER_MAX members (the chain is O(n^2))."""
+    ordered = sorted(members)
+    if (embeddings is None or len(ordered) > _NEIGHBOR_ORDER_MAX
+            or any(m not in embeddings for m in ordered)):
+        return ordered
+    mat = np.stack([np.asarray(embeddings[m], dtype=np.float32) for m in ordered])
+    norms = np.linalg.norm(mat, axis=1, keepdims=True)
+    mat = mat / np.where(norms == 0, 1.0, norms)
+    visited = np.zeros(len(ordered), dtype=bool)
+    chain = [0]
+    visited[0] = True
+    for _ in range(len(ordered) - 1):
+        sims = mat @ mat[chain[-1]]
+        sims[visited] = -np.inf
+        nxt = int(np.argmax(sims))
+        chain.append(nxt)
+        visited[nxt] = True
+    return [ordered[i] for i in chain]
+
+
+def verify_clusters_with_llm(
+    clusters: dict[int, list[str]],
+    llm_verifier: object = None,
+    *,
+    verbose: bool = True,
+    token_log_every: int = 10,
+    surface_form_type: str = 'entity_type',
+    member_context: dict[str, str] | None = None,
+    max_workers: int = 8,
+    max_cluster_size: int = 40,
+    use_verdict_cache: bool = True,
+    member_embeddings: Mapping[str, np.ndarray] | None = None,
+) -> list[tuple[str, list[str]]]:
+    """
+    Send each multi-member HDBSCAN cluster to the LLM for merge/split verification.
+
+    The llm_verifier must implement verify_cluster_with_llm(members: list[str])
+    returning a list of dicts with "canonical_label" and "members" keys.
+
+    member_context: optional normalised label -> evidence string, forwarded to
+    llm_verifier.verify_cluster_with_llm(..., member_context=...) so the LLM sees
+    e.g. relational-context evidence alongside each candidate. Only members
+    present in this cluster's list are included in the sub-dict passed down;
+    labels with no evidence are simply omitted (not padded with "").
+
+    max_workers: multi-member clusters are independent of each other (no
+    shared mutable state to serialize on, unlike hierarchy_induction.py's
+    node placement), so their LLM calls run concurrently on a
+    ThreadPoolExecutor -- same pattern as induce_hierarchy()'s band-2+
+    placement. Singleton clusters never reach the pool (no LLM call needed).
+
+    max_cluster_size: size-capping + stitching for oversized post-merge
+    clusters cap how large a single cluster can grow -- a cluster well
+    past this size produces an oversized prompt that's slow and whose JSON
+    response the LLM is prone to truncating, silently dropping members into
+    accidental singletons rather than making a real merge/split call on
+    them (see the "LLM dropped label" warning above). A cluster over
+    max_cluster_size is split into contiguous alphabetically-sorted
+    sub-batches of at most that size, each resolved independently and
+    concurrently like any other cluster, then reconciled with ONE extra
+    "stitching" call per oversized cluster (skipped if the sub-batches
+    already collapsed to a single group) that treats each sub-batch's own
+    canonical_label as a candidate and asks whether any should be reunified
+    -- they were only split apart by the size cap, not because anything
+    found them unrelated. The split itself doesn't need to be
+    embedding-smart for this to be correct: stitching is what recovers any
+    merge the split's arbitrary boundary would otherwise have missed. If the
+    stitch pool itself would exceed max_cluster_size (a cluster oversized
+    enough that its sub-batches still survive as more than max_cluster_size
+    labels -- meaning most of the original cluster wasn't actually
+    duplicated to begin with, not that a boundary was unlucky), stitching is
+    skipped entirely rather than forced through an equally oversized call:
+    the sub-batch groups are kept as-is, separate. A cluster that size is a
+    sign HDBSCAN over-clustered upstream (see CLAUDE.md L3), not something
+    one more LLM call can meaningfully reconcile.
+
+    member_embeddings: optional label -> embedding. When given, an oversized
+    cluster is cut into sub-batches along a nearest-neighbour chain instead
+    of alphabetically, so synonyms that sort far apart ("ato normativo" and
+    "norma") land in the same sub-batch instead of depending on a stitch
+    call that is skipped for very large clusters (laudo pt_aneel_rag,
+    item 7).
+
+    Returns:
+        List of (canonical_label, [member_labels]) tuples.
+    """
+    cluster_items = list(clusters.items())
+
+    # ── Build work items: one per cluster, or several per oversized cluster ──
+    # (origin_idx, work_members) -- origin_idx groups sub-batches back to the
+    # cluster they were split from; phase 2 walks by origin_idx, not by work
+    # item, to keep output order tied to the ORIGINAL cluster order.
+    work_items: list[tuple[int, list[str]]] = []
+    origin_work_indices: dict[int, list[int]] = defaultdict(list)
+    # A trailing sub-batch can end up with exactly one member (e.g. 5 members
+    # split at max_cluster_size=2 -> chunks of 2, 2, 1) -- that's a singleton,
+    # not a candidate cluster, so it's kept out of work_items entirely (no LLM
+    # call) same as any other singleton, and folded back in during phase 2.
+    origin_singletons: dict[int, list[str]] = defaultdict(list)
+
+    for origin_idx, (cluster_id, members) in enumerate(cluster_items):
+        if len(members) <= 1:
+            continue
+        if len(members) <= max_cluster_size:
+            origin_work_indices[origin_idx].append(len(work_items))
+            work_items.append((origin_idx, members))
+        else:
+            sub_batches = _neighbor_order(members, member_embeddings)
+            for start in range(0, len(sub_batches), max_cluster_size):
+                chunk = sub_batches[start:start + max_cluster_size]
+                if len(chunk) == 1:
+                    origin_singletons[origin_idx].append(chunk[0])
+                else:
+                    origin_work_indices[origin_idx].append(len(work_items))
+                    work_items.append((origin_idx, chunk))
+
+    # ── Phase 1: fire every work item's LLM call concurrently ────────────────
+    # Results are collected keyed by work-item index; phase 2 re-groups them
+    # by origin_idx so output order never depends on thread completion timing
+    # (downstream code assigns item IDs via enumerate(verified_groups)).
+    raw_results: dict[int, tuple[Optional[list], Optional[BaseException]]] = {}
+
+    verdict_cache = _verdict_cache_for(llm_verifier) if use_verdict_cache else None
+
+    if work_items:
+        pbar = tqdm(
+            total=len(work_items),
+            desc="LLM cluster verify",
+            unit="cluster",
+            # No bar in a log file: one line of carriage returns (laudo, crítica 12).
+            disable=not verbose or not progress_enabled(),
+        )
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            futures = {}
+            work_keys: dict[int, tuple] = {}
+            for work_idx, (origin_idx, members) in enumerate(work_items):
+                call_kwargs = {"surface_form_type": surface_form_type}
+                sub_context: dict[str, str] = {}
+                if member_context is not None:
+                    sub_context = {
+                        m: member_context[m] for m in members if m in member_context
+                    }
+                    call_kwargs["member_context"] = sub_context
+                key = (surface_form_type, frozenset(members), frozenset(sub_context.items()))
+                if verdict_cache is not None and key in verdict_cache:
+                    raw_results[work_idx] = (verdict_cache[key], None)
+                    pbar.update(1)
+                    continue
+                work_keys[work_idx] = key
+                futures[executor.submit(_gated, llm_verifier.verify_cluster_with_llm, members,
+                                        **call_kwargs)] = work_idx
+
+            for completed, future in enumerate(as_completed(futures), start=1):
+                work_idx = futures[future]
+                try:
+                    result = future.result()
+                    raw_results[work_idx] = (result, None)
+                    # [] means the LLM reply was unparseable: leave it uncached so the
+                    # next round gets a fresh attempt instead of a remembered failure.
+                    if verdict_cache is not None and isinstance(result, list) and result:
+                        verdict_cache[work_keys[work_idx]] = result
+                except UsageLimitError:
+                    # Exhausted limit: every later call fails at once. Parsing these
+                    # as "keep apart" would finish the run with no merges and record
+                    # them as done (revisão das correções do laudo pt_aneel_rag).
+                    for pending in futures:
+                        pending.cancel()
+                    pbar.close()
+                    raise
+                except Exception as exc:
+                    raw_results[work_idx] = (None, exc)
+                pbar.update(1)
+                if _CHECKPOINT is not None and completed % _CHECKPOINT_EVERY == 0:
+                    _CHECKPOINT()
+
+                if (
+                    verbose
+                    and token_log_every > 0
+                    and completed % token_log_every == 0
+                    and llm_verifier is not None
+                    and hasattr(llm_verifier, "calculate_used_tokens")
+                ):
+                    prompt_tokens, completion_tokens = llm_verifier.calculate_used_tokens()
+                    total_tokens = prompt_tokens + completion_tokens
+                    pbar.write(
+                        f"Tokens spent: {total_tokens} "
+                        f"(prompt={prompt_tokens}, completion={completion_tokens})"
+                    )
+        pbar.close()
+
+    # ── Phase 2: assemble verified_groups sequentially, in original order,
+    #    stitching any oversized cluster's sub-batches back together ────────
+    verified_groups: list[tuple[str, list[str]]] = []
+
+    for origin_idx, (cluster_id, members) in enumerate(cluster_items):
+        if len(members) == 1:
+            verified_groups.append((members[0], members))
+            continue
+
+        work_indices = origin_work_indices[origin_idx]
+        singleton_chunks = origin_singletons.get(origin_idx, [])
+        sub_results: list[tuple[str, list[str]]] = []
+        for work_idx in work_indices:
+            _, work_members = work_items[work_idx]
+            groups, exc = raw_results[work_idx]
+            sub_results.extend(_parse_cluster_response(groups, exc, work_members, cluster_id))
+        # Trailing singleton chunks (e.g. 5 members split at max_cluster_size=2
+        # -> chunks of 2, 2, 1) never got their own LLM call, but they were
+        # still split off from the rest of the cluster purely by the size cap
+        # -- fold them in as their own sub-group so stitching below gets a
+        # chance to reunite them with a real sub-batch group, same as any
+        # other sub-group.
+        for label in singleton_chunks:
+            sub_results.append((label, [label]))
+
+        if len(work_indices) + len(singleton_chunks) <= 1 or len(sub_results) <= 1:
+            # Not oversized (one work item covered the whole cluster, with no
+            # trailing singleton chunk), or everything collapsed to a single
+            # group -- nothing to stitch either way.
+            verified_groups.extend(sub_results)
+            continue
+
+        label_to_members: dict[str, list[str]] = {}
+        for canonical, sub_members in sub_results:
+            key = canonical.lower().strip()
+            if key in label_to_members:
+                label_to_members[key] = label_to_members[key] + sub_members
+            else:
+                label_to_members[key] = sub_members
+
+        stitch_labels = list(label_to_members.keys())
+        if len(stitch_labels) > max_cluster_size:
+            # The stitch pool itself can exceed max_cluster_size -- a big
+            # enough oversized cluster survives its sub-batches as more than
+            # max_cluster_size labels (e.g. 2249 members -> 57 sub-batches ->
+            # 1050 surviving labels). Forcing all of them through one stitch
+            # call recreates exactly the oversized/slow/truncation-prone
+            # call this whole mechanism exists to avoid. 
+            logger.warning(
+                "Cluster %s: size %d over max_cluster_size=%d, split into %d sub-batches -> "
+                "%d surviving sub-groups, which itself exceeds max_cluster_size -- skipping "
+                "stitching, keeping sub-groups separate",
+                cluster_id, len(members), max_cluster_size, len(work_indices), len(sub_results),
+            )
+            verified_groups.extend(sub_results)
+            continue
+
+        logger.info(
+            "Cluster %s: size %d over max_cluster_size=%d, split into %d sub-batches -> "
+            "%d sub-groups, stitching",
+            cluster_id, len(members), max_cluster_size, len(work_indices), len(sub_results),
+        )
+        try:
+            stitch_groups = _gated(
+                llm_verifier.verify_cluster_with_llm, stitch_labels, surface_form_type=surface_form_type,
+            )
+            stitch_exc = None
+        except UsageLimitError:
+            raise
+        except Exception as exc:
+            stitch_groups, stitch_exc = None, exc
+
+        stitched = _parse_cluster_response(stitch_groups, stitch_exc, stitch_labels, f"{cluster_id}.stitch")
+        for canonical, matched_labels in stitched:
+            reunited: list[str] = []
+            for label in matched_labels:
+                reunited.extend(label_to_members.get(label.lower().strip(), [label]))
+            verified_groups.append((canonical, reunited))
+
+    return verified_groups
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  Base Deduplication Pipeline
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def _normalize_and_count(
+    all_labels: list[str],
+    normalizer: Callable[[str], str],
+) -> tuple[list[str], dict[str, set[str]], dict[str, int], dict[str, int]]:
+    """Shared "Step 1" of deduplicate(): normalise raw labels and compute
+    per-normalized-label frequency statistics. Used by both deduplicate()
+    and deduplicate_with_rounds() (which needs the same bookkeeping outside
+    of a single deduplicate() call, to survive across multiple rounds).
+
+    Returns (unique_labels, normalized_to_raws, count_per_normalized, surface_form_counts).
+    """
+    normalized_to_raws: dict[str, set[str]] = defaultdict(set)
+    surface_form_counts: dict[str, int] = defaultdict(int)
+    count_per_normalized: dict[str, int] = defaultdict(int)
+
+    for label in all_labels:
+        norm = normalizer(label)
+        normalized_to_raws[norm].add(label)
+        surface_form_counts[label] += 1
+        count_per_normalized[norm] += 1
+
+    unique_labels = sorted(normalized_to_raws.keys())
+
+    logger.info(
+        "After normalisation: %d unique labels (from %d raw labels)",
+        len(unique_labels), len(set(all_labels)),
+    )
+
+    return unique_labels, normalized_to_raws, count_per_normalized, surface_form_counts
+
+
+def deduplicate(
+    all_labels: list[str],
+    embedder: ContrieverEmbedder,
+    llm_verifier = None,
+    surface_form_type: str = 'entity_type',
+    *,
+    normalizer: Callable[[str], str] = normalize_label,
+    embedding_text_fn: Callable[[str], str] | None = None,
+    cluster_fn: Callable[[np.ndarray], np.ndarray] | None = None,
+    cluster_postprocess_fn: Callable[[dict[int, list[str]]], dict[int, list[str]]] | None = None,
+    member_context: dict[str, str] | None = None,
+    hac_threshold: float = 0.8,
+    embed_batch_size: int = 64,
+    id_prefix: str = "item",
+    id_width: int = 4,
+    build_item: Callable[[str, str, list[str], int, dict[str, int]], CanonicalItem] | None = None,
+    max_workers: int = 8,
+    max_cluster_size: int = 40,
+    language: str | None = None,
+) -> DeduplicationResult:
+    """
+    Shared deduplication pipeline: normalise → embed → cluster → LLM verify → build result.
+
+    Accepts all labels (with duplicates) and computes normalisation, frequency
+    statistics, and per-surface-form counts internally.
+
+    Args:
+        all_labels:          All raw labels, including duplicates.
+        llm_verifier:        Object with verify_cluster_with_llm(members) method.
+        embedder:            ContrieverEmbedder instance.
+        normalizer:          Function to normalise a raw label. Defaults to
+                             normalize_label (NFKC + lowercase + whitespace collapse).
+        embedding_text_fn:   Optional function mapping a normalised label to the
+                             text to embed (e.g. type-augmented for entities).
+                             If None, embeds normalised labels directly.
+        cluster_fn:          Custom clustering function: (embeddings) → cluster_labels.
+                             When provided, replaces HDBSCAN for candidate generation.
+                             When None (default), uses cluster_hdbscan with hac_threshold.
+        cluster_postprocess_fn: Optional function: (clusters: dict[cluster_id, [labels]])
+                             → clusters. Runs after clustering but before LLM
+                             verification, so it can additionally MERGE separate
+                             clusters together using evidence outside the label
+                             embedding (e.g. relation_context.merge_clusters_by_relation_signature,
+                             which unions clusters whose relation-signature TF-IDF
+                             cosine similarity exceeds a threshold). Cannot split
+                             clusters, only coarsen them further.
+        member_context:      Optional normalised label → human-readable evidence
+                             string, shown to the LLM verifier alongside each
+                             candidate (e.g. "film (context: often object of:
+                             directed, starred in)"). Purely additive context;
+                             does not affect clustering.
+        hac_threshold:       Cosine similarity threshold for HDBSCAN (used only when
+                             cluster_fn is None) -- see cluster_hdbscan() for how this
+                             maps to cluster_selection_epsilon. Named hac_threshold for
+                             config/call-site compatibility with pre-HDBSCAN callers.
+        embed_batch_size:    Batch size for Contriever.
+        id_prefix:           Prefix for generated IDs (e.g. "type", "ent").
+        id_width:            Zero-pad width for IDs.
+        build_item:          Optional factory to build custom CanonicalItem subclasses.
+                             Signature: (item_id, canonical_label, surface_forms,
+                             mention_count, surface_form_counts) → CanonicalItem.
+                             If None, builds a default CanonicalItem.
+        max_workers:         Thread pool size for concurrent LLM cluster
+                             verification (see verify_clusters_with_llm).
+
+    Returns:
+        DeduplicationResult with canonical items, surface form mappings,
+        and per-surface-form frequency statistics.
+    """
+    cluster_postprocess_fn = merge_clusters_by_morph_key(language, cluster_postprocess_fn)
+
+    # ── Step 1: Normalise and compute frequency statistics ────────────────────
+    unique_labels, normalized_to_raws, count_per_normalized, surface_form_counts = (
+        _normalize_and_count(all_labels, normalizer)
+    )
+
+    # ── Degenerate case: 0 or 1 unique labels ────────────────────────────────
+    if len(unique_labels) < 2:
+        items: dict[str, CanonicalItem] = {}
+        surface_to_id: dict[str, str] = {}
+        for idx, norm_label in enumerate(unique_labels):
+            item_id = f"{id_prefix}_{idx:0{id_width}d}"
+            sfs = sorted(normalized_to_raws.get(norm_label, {norm_label}) | {norm_label})
+            sf_counts = {sf: surface_form_counts.get(sf, 0) for sf in sfs}
+            count = count_per_normalized[norm_label]
+
+            if build_item:
+                item = build_item(item_id, norm_label, sfs, count, sf_counts)
+            else:
+                item = CanonicalItem(item_id=item_id, canonical_label=norm_label,
+                                     count_per_normalized=count,
+                                     surface_forms=sfs,
+                                     surface_form_counts=sf_counts)
+            items[item_id] = item
+            for sf in sfs:
+                surface_to_id[sf] = item_id
+            surface_to_id[norm_label] = item_id
+
+        return DeduplicationResult(
+            items=items, surface_to_id=surface_to_id,
+            num_raw=len(unique_labels), num_canonical=len(items),
+            reduction_pct=0.0,
+            normalized_to_raws=dict(normalized_to_raws),
+            surface_form_counts=dict(surface_form_counts),
+        )
+
+    # ── Step 2: Embed ─────────────────────────────────────────────────────────
+    if embedding_text_fn is not None:
+        texts = [embedding_text_fn(norm_label) for norm_label in unique_labels]
+    else:
+        texts = unique_labels
+    embeddings = embedder.embed(texts, batch_size=embed_batch_size)
+
+    # ── Step 3: Candidate clustering ────────────────────────────────────────
+    if cluster_fn is not None:
+        cluster_labels = cluster_fn(embeddings)
+    else:
+        cluster_labels = cluster_hdbscan(embeddings, threshold=hac_threshold)
+
+    clusters: dict[int, list[str]] = defaultdict(list)
+    for norm_label, cl in zip(unique_labels, cluster_labels):
+        clusters[int(cl)].append(norm_label)
+    clusters = dict(clusters)
+
+    logger.info(
+        "Clustering produced %d clusters (%d with 2+ members, requiring LLM verification)",
+        len(clusters), sum(1 for v in clusters.values() if len(v) > 1),
+    )
+
+    # ── Step 3b: Optional cluster-merge postprocessing ───────────────────────
+    # e.g. relation_context.merge_clusters_by_relation_signature: additionally
+    # union clusters whose relation-signature similarity is high, even if their
+    # label embeddings never put them in the same HAC cluster.
+    if cluster_postprocess_fn is not None:
+        before = len(clusters)
+        clusters = cluster_postprocess_fn(clusters)
+        logger.info(
+            "Cluster postprocessing: %d clusters → %d clusters",
+            before, len(clusters),
+        )
+
+    multi_member_sizes = [len(v) for v in clusters.values() if len(v) > 1]
+    if multi_member_sizes:
+        logger.info("Mean cluster size for clusters with 2+ members: %.1f",
+                     sum(multi_member_sizes) / len(multi_member_sizes))
+
+    # ── Step 4: LLM verification ─────────────────────────────────────────────
+    if llm_verifier is not None:
+        verified_groups = verify_clusters_with_llm(
+            clusters, llm_verifier, surface_form_type=surface_form_type,
+            member_context=member_context, max_workers=max_workers,
+            max_cluster_size=max_cluster_size,
+        )
+    else:
+        verified_groups: list[tuple[str, list[str]]] = []
+        for _, members in clusters.items():
+            verified_groups.append((members[0], members))
+
+    # ── Step 5: Build result ─────────────────────────────────────────────────
+    return _assemble_dedup_result(
+        verified_groups, normalized_to_raws=normalized_to_raws,
+        count_per_normalized=count_per_normalized, surface_form_counts=surface_form_counts,
+        num_raw=len(unique_labels), id_prefix=id_prefix, id_width=id_width, build_item=build_item,
+    )
+
+
+def _assemble_dedup_result(
+    verified_groups: list[tuple[str, list[str]]],
+    *,
+    normalized_to_raws: dict[str, set[str]],
+    count_per_normalized: dict[str, int],
+    surface_form_counts: dict[str, int],
+    num_raw: int,
+    id_prefix: str,
+    id_width: int,
+    build_item: Callable[[str, str, list[str], int, dict[str, int]], CanonicalItem] | None,
+) -> DeduplicationResult:
+    """Shared "Step 5" of deduplicate(): turn (canonical_label, [normalized
+    members]) groups plus the Step-1 normalisation bookkeeping into a full
+    DeduplicationResult. Used by both deduplicate() (single pass) and
+    deduplicate_with_rounds() (after all rounds have converged), so the
+    result-shape logic exists in exactly one place."""
+    items: dict[str, CanonicalItem] = {}
+    surface_to_id: dict[str, str] = {}
+
+    for idx, (canonical_label, members) in enumerate(verified_groups):
+        item_id = f"{id_prefix}_{idx:0{id_width}d}"
+
+        all_surface_forms: set[str] = set()
+        total_count = 0
+        for member in members:
+            all_surface_forms.update(normalized_to_raws.get(member, {member}))
+            all_surface_forms.add(member)
+            total_count += count_per_normalized.get(member, 0)
+
+        sorted_forms = sorted(all_surface_forms)
+        sf_counts = {sf: surface_form_counts.get(sf, 0) for sf in sorted_forms}
+
+        if build_item:
+            item = build_item(item_id, canonical_label, sorted_forms, total_count,
+                              sf_counts)
+        else:
+            item = CanonicalItem(
+                item_id=item_id, canonical_label=canonical_label,
+                surface_forms=sorted_forms, count_per_normalized=total_count,
+                surface_form_counts=sf_counts,
+            )
+        items[item_id] = item
+
+        for sf in all_surface_forms:
+            surface_to_id[sf] = item_id
+        surface_to_id[canonical_label] = item_id
+
+    num_canonical = len(items)
+    reduction = (1 - num_canonical / max(num_raw, 1)) * 100
+
+    logger.info(
+        "Deduplication complete: %d → %d canonical items (%.1f%% reduction)",
+        num_raw, num_canonical, reduction,
+    )
+
+    return DeduplicationResult(
+        items=items,
+        surface_to_id=surface_to_id,
+        num_raw=num_raw,
+        num_canonical=num_canonical,
+        reduction_pct=reduction,
+        normalized_to_raws=dict(normalized_to_raws),
+        surface_form_counts=dict(surface_form_counts),
+    )
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  Round-Based Deduplication (convergence loop)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def _log_probe_pairs(
+    round_num: int,
+    stage: str,
+    pairs: list[tuple[str, str]],
+    normalizer: Callable[[str], str],
+    pool: dict[str, set[str]],
+    embedding_by_label: dict[str, np.ndarray],
+    clusters: dict[int, list[str]],
+    verified_groups: list[tuple[str, list[str]]] | None,
+    max_cluster_size: int,
+) -> None:
+    """Trace each probe pair through one round. A label is looked up as the
+    pool entry that has absorbed it so far."""
+    owner = {raw: key for key, raws in pool.items() for raw in raws}
+    cluster_of = {m: cid for cid, members in clusters.items() for m in members}
+    group_of = ({m: canon for canon, members in verified_groups for m in members}
+                if verified_groups is not None else {})
+    for a_raw, b_raw in pairs:
+        a, b = owner.get(normalizer(a_raw)), owner.get(normalizer(b_raw))
+        if a is None or b is None:
+            logger.info("probe round %d [%s] %r x %r: %r not in the pool", round_num, stage, a_raw, b_raw,
+                        a_raw if a is None else b_raw)
+            continue
+        if a == b:
+            logger.info("probe round %d [%s] %r x %r: already merged into %r", round_num, stage, a_raw, b_raw, a)
+            continue
+        ea, eb = embedding_by_label.get(a), embedding_by_label.get(b)
+        if ea is not None and eb is not None:
+            denom = float(np.linalg.norm(ea) * np.linalg.norm(eb)) or 1.0
+            cos = float(np.dot(ea, eb)) / denom
+        else:
+            cos = float("nan")
+        ca, cb = cluster_of.get(a), cluster_of.get(b)
+        same = ca is not None and ca == cb
+        msg = (f"probe round {round_num} [{stage}] {a_raw!r} ({a!r}) x {b_raw!r} ({b!r}): "
+               f"cos={cos:.3f}, same_cluster={same}")
+        if same:
+            size = len(clusters[ca])
+            msg += f" (size {size}"
+            if size > max_cluster_size:
+                msg += ", split into sub-batches"
+            msg += ")"
+        if verified_groups is not None:
+            merged = a in group_of and group_of.get(a) == group_of.get(b)
+            msg += f", verdict={'MERGED' if merged else 'SEPARATE'}"
+        logger.info(msg)
+
+
+def deduplicate_with_rounds(
+    all_labels: list[str],
+    embedder: ContrieverEmbedder,
+    llm_verifier = None,
+    surface_form_type: str = 'entity_type',
+    *,
+    normalizer: Callable[[str], str] = normalize_label,
+    embedding_text_fn: Callable[[str], str] | None = None,
+    cluster_fn: Callable[[np.ndarray], np.ndarray] | None = None,
+    cluster_postprocess_fn: Callable[[dict[int, list[str]]], dict[int, list[str]]] | None = None,
+    member_context: dict[str, str] | None = None,
+    hac_threshold: float = 0.8,
+    embed_batch_size: int = 64,
+    id_prefix: str = "item",
+    id_width: int = 4,
+    build_item: Callable[[str, str, list[str], int, dict[str, int]], CanonicalItem] | None = None,
+    max_workers: int = 8,
+    max_cluster_size: int = 40,
+    max_rounds: int = 1,
+    language: str | None = None,
+    min_round_reduction: float = 0.0,
+    probe_pairs: list[tuple[str, str]] | None = None,
+) -> DeduplicationResult:
+    """
+    Round-based generalization of deduplicate(): normalise once, then
+    repeatedly embed -> cluster -> LLM-verify the current pool of surviving
+    canonical labels, folding merges back in, until a round produces no
+    further reduction in pool size (nothing left to merge) or max_rounds is
+    reached. Same convergence rule entity_dedup._run_partition_merge_rounds
+    already uses per parent-partition (a merge in round N can pull two
+    labels' embeddings close enough to only become clusterable in round
+    N+1) -- generalized here off entity_dedup's compound "name [type]"
+    labels to plain labels, so type_dedup and relation_dedup can use it too.
+
+    No new LLM-facing signal is needed for convergence: "a round produced no
+    further reduction" is a pure pool-size check, exactly like entity_dedup's
+    existing loop. max_rounds=1 behaves identically to deduplicate().
+
+    All other args have the same meaning as deduplicate() -- see its
+    docstring. ``language`` ("pt") adds morphological-key candidate merging
+    (see merge_clusters_by_morph_key); it is applied in deduplicate() too.
+
+    ``probe_pairs``: label pairs to trace through every round (cosine,
+    cluster, sub-batching, verdict) at INFO, to explain why two labels that
+    "should" merge did not (laudo pt_aneel_rag, item 7).
+    """
+    unique_labels, normalized_to_raws, count_per_normalized, surface_form_counts = (
+        _normalize_and_count(all_labels, normalizer)
+    )
+
+    if len(unique_labels) < 2:
+        # Degenerate case identical to deduplicate()'s early return -- just
+        # delegate rather than duplicate it.
+        return deduplicate(
+            all_labels, embedder, llm_verifier, surface_form_type,
+            normalizer=normalizer, embedding_text_fn=embedding_text_fn,
+            cluster_fn=cluster_fn, cluster_postprocess_fn=cluster_postprocess_fn,
+            member_context=member_context, hac_threshold=hac_threshold,
+            embed_batch_size=embed_batch_size, id_prefix=id_prefix, id_width=id_width,
+            build_item=build_item, max_workers=max_workers, max_cluster_size=max_cluster_size,
+            language=language,
+        )
+
+    cluster_postprocess_fn = merge_clusters_by_morph_key(language, cluster_postprocess_fn)
+
+    # pool: current canonical label -> set of ORIGINAL round-1 normalized
+    # labels folded into it so far (keys into normalized_to_raws /
+    # count_per_normalized / surface_form_counts, established once above and
+    # never recomputed -- only the grouping into pool entries changes).
+    pool: dict[str, set[str]] = {label: {label} for label in unique_labels}
+
+    for round_num in range(1, max(max_rounds, 1) + 1):
+        if len(pool) < 2:
+            break
+
+        pool_labels = sorted(pool.keys())
+        if embedding_text_fn is not None:
+            texts = [embedding_text_fn(label) for label in pool_labels]
+        else:
+            texts = pool_labels
+        embeddings = embedder.embed(texts, batch_size=embed_batch_size)
+
+        if cluster_fn is not None:
+            cluster_labels = cluster_fn(embeddings)
+        else:
+            cluster_labels = cluster_hdbscan(embeddings, threshold=hac_threshold)
+
+        clusters: dict[int, list[str]] = defaultdict(list)
+        for label, cl in zip(pool_labels, cluster_labels):
+            clusters[int(cl)].append(label)
+        clusters = dict(clusters)
+
+        if cluster_postprocess_fn is not None:
+            clusters = cluster_postprocess_fn(clusters)
+
+        embedding_by_label = dict(zip(pool_labels, embeddings))
+        if probe_pairs:
+            _log_probe_pairs(round_num, "clustered", probe_pairs, normalizer, pool,
+                             embedding_by_label, clusters, None, max_cluster_size)
+
+        if all(len(members) == 1 for members in clusters.values()):
+            logger.info("deduplicate_with_rounds round %d: no candidate clusters, stopping", round_num)
+            break
+
+        if llm_verifier is not None:
+            verified_groups = verify_clusters_with_llm(
+                clusters, llm_verifier, surface_form_type=surface_form_type,
+                member_context=member_context, max_workers=max_workers,
+                max_cluster_size=max_cluster_size, member_embeddings=embedding_by_label,
+            )
+        else:
+            verified_groups = [(members[0], members) for members in clusters.values()]
+        if probe_pairs:
+            _log_probe_pairs(round_num, "verified", probe_pairs, normalizer, pool,
+                             embedding_by_label, clusters, verified_groups, max_cluster_size)
+
+        # Fold this round's merges into a fresh pool, keyed by the (possibly
+        # re-chosen) canonical label. Two independently-resolved groups
+        # landing on the identical canonical_label string are unioned rather
+        # than treated as a key collision -- a reasonable outcome (they'll
+        # almost certainly re-cluster next round anyway, since identical
+        # text embeds identically), and avoids ever using a disambiguated
+        # key as a real canonical label.
+        next_pool: dict[str, set[str]] = defaultdict(set)
+        for canonical_label, members in verified_groups:
+            merged_raws: set[str] = set()
+            for m in members:
+                merged_raws |= pool.get(m, {m})
+            next_pool[canonical_label] |= merged_raws
+        next_pool = dict(next_pool)
+
+        progressed = len(next_pool) < len(pool)
+        logger.info(
+            "deduplicate_with_rounds round %d: %d -> %d canonical labels",
+            round_num, len(pool), len(next_pool),
+        )
+        reduction = 1 - len(next_pool) / len(pool)
+        pool = next_pool
+        if not progressed:
+            break
+        if reduction < min_round_reduction:
+            # A round costs a full re-embed + re-verify of the pool; once it
+            # yields almost nothing (e.g. 568 -> 561), the next will too.
+            logger.info("deduplicate_with_rounds round %d: reduction %.2f%% < %.2f%%, stopping",
+                        round_num, 100 * reduction, 100 * min_round_reduction)
+            break
+    else:
+        logger.info("deduplicate_with_rounds reached max_rounds=%d, stopping", max_rounds)
+
+    verified_groups = [(label, sorted(raws)) for label, raws in pool.items()]
+    return _assemble_dedup_result(
+        verified_groups, normalized_to_raws=normalized_to_raws,
+        count_per_normalized=count_per_normalized, surface_form_counts=surface_form_counts,
+        num_raw=len(unique_labels), id_prefix=id_prefix, id_width=id_width, build_item=build_item,
+    )

@@ -1,0 +1,2 @@
+### Remissões
+Quando "Context" traz linhas "Remissões de <dispositivo>: …", elas são as remissões daquele dispositivo já resolvidas (ato, artigo, parágrafo, item). Se um sujeito ou objeto for uma referência a outro dispositivo ("art. 43", "o disposto no § 2º do art. 89", "item 6 desta Seção"), escreva-o na forma resolvida listada no Context, por exemplo "REN 1.000/2021, art. 43". Não invente remissões que não estejam no texto.

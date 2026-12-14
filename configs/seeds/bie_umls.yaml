@@ -2,7 +2,7 @@
 #
 # Biomedical seed root categories for hierarchy induction over the BIE
 # corpus, for use as an external `hierarchy.seed_roots_path` -- see e.g.
-# configs/bie_gptoss_umls_seeded.yaml. Loaded by pipeline.load_seed_roots()
+# configs/experiments/bie_gptoss_umls_seeded.yaml. Loaded by pipeline.load_seed_roots()
 # into hierarchy_induction.HierarchyConfig.seed_roots at run time.
 #
 # All 18 entries are FLAT roots (no nesting) -- the user supplied a flat

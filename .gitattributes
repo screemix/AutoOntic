@@ -1,0 +1,6 @@
+# Snapshots grandes GERADOS por script: ficam versionados (referência reprodutível),
+# mas fora dos diffs e marcados como gerados nas reviews. Arquivos curados à mão
+# (ex.: resources/gold/triplas_rotulos.jsonl) continuam com diff normal.
+resources/gold/triplas_anotadas.jsonl  -diff linguist-generated
+resources/baselines/*.jsonl            -diff linguist-generated
+tests/fixtures/**/*.jsonl              -diff linguist-generated

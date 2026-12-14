@@ -1,0 +1,72 @@
+{
+ "triplas_rdf": 486033,
+ "obras": 10,
+ "expressoes": 10,
+ "ocorrencias": 23907,
+ "ocorrencias_com_expressao": 23907,
+ "expressoes_por_obra": {
+  "ren/2025/1137": [
+   "REN_1137_2025-10-21"
+  ],
+  "prodist/mod_5": [
+   "PRODIST_M05_r06_2020-12-15"
+  ],
+  "prodist/mod_10": [
+   "PRODIST_M10_r00_2016-07-18"
+  ],
+  "proret/sub_2_3": [
+   "PRORET_S2.3_v2.0_2015-11-23"
+  ],
+  "ren/2021/1000": [
+   "REN_1000_2021-12-07"
+  ],
+  "prodist/mod_6": [
+   "PRODIST_M06_r13_2017-05-18"
+  ],
+  "proret/sub_2_1": [
+   "PRORET_S2.1_v2.1_2016-03-16"
+  ],
+  "prodist/mod_9": [
+   "PRODIST_M09_r00_2012-07-24"
+  ],
+  "proret/sub_6_1": [
+   "PRORET_S6.1_v1.0_2016-03-29"
+  ],
+  "proret/sub_8_1": [
+   "PRORET_S8.1_v2.0_2016-03-28"
+  ]
+ },
+ "status": [
+  "vigente"
+ ],
+ "cypher_linhas": 308574,
+ "cypher_validadas": 5000,
+ "cypher_linhas_versao": 23937,
+ "corpus_completo": {
+  "fonte": "data/pt_aneel_rag_chunks.jsonl",
+  "documentos": 153,
+  "n_fora_da_gramatica": 0,
+  "fora_da_gramatica": [],
+  "obras": 55,
+  "obras_com_mais_de_uma_expressao": 27,
+  "expressoes_em_obras_multiversao": 125,
+  "prodist_mod_3": [
+   "prodist/mod_3/rev_0/ret_1@2009-03-05",
+   "prodist/mod_3/rev_0@2009-01-05",
+   "prodist/mod_3/rev_1@2009-12-23",
+   "prodist/mod_3/rev_2@2011-01-04",
+   "prodist/mod_3/rev_3/ret_1@2011-04-26",
+   "prodist/mod_3/rev_4/ret_1@2012-05-08",
+   "prodist/mod_3/rev_4/ret_2@2012-09-20",
+   "prodist/mod_3/rev_5/ret_1@2014-03-26",
+   "prodist/mod_3/rev_5@2012-12-19",
+   "prodist/mod_3/rev_6@2016-02-01",
+   "prodist/mod_3/rev_7@2016-06-08"
+  ],
+  "status": {
+   "vigente": 153
+  },
+  "nota": "status_vigencia é \"vigente\" em todos os 153 documentos, inclusive revisões substituídas; ver [Divergência] da fase 3"
+ },
+ "export_piloto": "output/eval/fase3_export/ (não versionado: 260 MB)"
+}

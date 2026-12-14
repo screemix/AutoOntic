@@ -1,0 +1,38 @@
+{
+ "descricao": "Origem dos exemplos (few-shot) de prompt_normativo.txt: cada 'Text' é trecho literal (prefixo) do chunk indicado, de data/pilot/chunks.jsonl. As saídas são anotação manual (não vêm do corpus).",
+ "excluidos": "dispositivos de controle dos casos C1-C14/N1-N4 e os chunks das 10 janelas dev (configs/eval/janelas_dev.yaml)",
+ "exemplos": [
+  {
+   "chunk_id": "REN_1000_2021-12-07::art-129::1",
+   "arquivo_fonte": "ren/REN_1000_2021-12-07.md",
+   "breadcrumb": "REN 1.000/2021 > Título I > Cap. III > Seção II > Art. 129",
+   "trecho": "inteiro",
+   "texto": "Art. 129. Em caso de solicitação pela CCEE, a distribuidora deve fornecer cópias do CUSD e do CCER de consumidor livre, especial e dos demais usuários, no prazo de até 5 dias úteis contados a partir da solicitação.",
+   "sha256_chunk": "ae59c9d22bed00a5ade6463c12447c298fc3c617263b3408de6444dcef30efa9"
+  },
+  {
+   "chunk_id": "REN_1000_2021-12-07::art-12::1",
+   "arquivo_fonte": "ren/REN_1000_2021-12-07.md",
+   "breadcrumb": "REN 1.000/2021 > Título I > Cap. I > Seção V > Art. 12",
+   "trecho": "inteiro",
+   "texto": "Art. 12. A distribuidora não pode exigir reconhecimento de firma e/ou autenticação de cópia dos documentos expedidos no País e destinados a fazer prova nas situações dispostas nesta Resolução, exceto se existir previsão legal ou dúvida fundada quanto à autenticidade.",
+   "sha256_chunk": "2d936b6e0e699c2752586d893d65f56bf84f8e60c59967b95deb17944a5cdf54"
+  },
+  {
+   "chunk_id": "PRORET_S12.4_v1.0_2015-07-24::item-3::1",
+   "arquivo_fonte": "proret/M12_concessionarias-de-geracao/PRORET_S12.4_v1.0_2015-07-24.md",
+   "breadcrumb": "PRORET Submódulo 12.4 (v1.0) > 3 DEFINIÇÕES E CLASSIFICAÇÃO > item 3",
+   "trecho": "prefixo, 337 de 692 caracteres",
+   "texto": "3. Para os fins deste Submódulo, consideram-se as seguintes definições:\nI - melhoria: compreende a instalação, substituição ou reforma de equipamento em instalação de geração existente, ou a adequação dessa instalação, visando manter a prestação de serviço adequado de geração de energia elétrica, conforme disposto na Lei nº 8.987/1995.",
+   "sha256_chunk": "904f98214e90cd5cdb2eac982eb5b21e0ae6c7fd4e4baf08579e213fa415145e"
+  },
+  {
+   "chunk_id": "REN_1095_2024-06-18::art-4o::1",
+   "arquivo_fonte": "ren/REN_1095_2024-06-18.md",
+   "breadcrumb": "REN 1.095/2024 > Seção II > Art. 4º",
+   "trecho": "inteiro",
+   "texto": "Art. 4º O Anexo XI da Resolução Normativa nº 956, de 7 de dezembro de 2021, passa a vigorar com a seguinte alteração:\n“13....................................................................\n..........................................................................\n13.2. É vedado à distribuidora incluir na fatura código próprio de identificação do consumidor e demais usuários, sendo possível apenas a inclusão do CPF ou CNPJ, observado o item 13. ”(NR)",
+   "sha256_chunk": "7a013c8f90eb6fd2a56c7191ec11a455c3790699bb3c7a0b6053e2e8242319c5"
+  }
+ ]
+}

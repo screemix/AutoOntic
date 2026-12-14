@@ -1,0 +1,27 @@
+# Development windows for the normative-extraction work (docs/reports/IMPLEMENTACAO_MELHORIAS_TRIPLAS.md).
+# At most 10 windows of the pilot corpus (data/interim/pilot/docs_struct.json), chosen because they hold the
+# devices of the regression cases C1-C6 and N1-N4 (tests/regression/test_casos_relatorio.py).
+# Ids are "<doc_id>::<window index>", the source_chunk_id of the legacy triples.
+corpus: data/interim/pilot/docs_struct.json
+chunks: data/interim/pilot/chunks.jsonl
+janelas:
+  - id: REN_1000_2021-12-07::0
+    casos: [N4]            # revogações, linhas 17106-17108
+  - id: REN_1000_2021-12-07::8
+    casos: [C2]            # art. 25 "exceto se tratar de", linha 17814
+  - id: REN_1000_2021-12-07::11
+    casos: [C5, C1-controle]  # art. 43 sem norma (linha 17951); art. 45 "desde que" (controle de C1)
+  - id: REN_1000_2021-12-07::13
+    casos: [N1, C2-controle]  # art. 56 orçamento estimado (linha 18076); art. 63 "exceto se" (controle de C2)
+  - id: REN_1000_2021-12-07::25
+    casos: [N2, C3-controle]  # art. 97 IV relatório de comissionamento (linha 18541); art. 97 II prazo (controle de C3)
+  - id: REN_1000_2021-12-07::26
+    casos: [N3]            # art. 102 ressarcir em até 180 dias, exceção (linha 18604)
+  - id: REN_1000_2021-12-07::27
+    casos: [C1, C6]        # art. 104 "desde que" (linha 18490)
+  - id: REN_1000_2021-12-07::103
+    casos: [C3]            # art. 565 "em até 30 dias" (linha 21342)
+  - id: REN_1137_2025-10-21::0
+    casos: [C4, C4-controle]  # alteração da REN 956 (linha 22956); art. 2 vs art. 3 (Anexo I x Anexo IV)
+  - id: PRODIST_M05_r06_2020-12-15::5
+    casos: [C5]            # "item 6 desta Seção" (linha 52)

@@ -1,0 +1,1 @@
+The user message has a read-only "Context" and a new "Text". Extract only facts stated or completed in "Text". Use "Context" to resolve references; do not emit facts solely from "Context". A new occurrence in "Text" still counts. Return {"triplets": []} if there are no new facts.

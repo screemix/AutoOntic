@@ -1,0 +1,107 @@
+{
+  "_comment": "ANEEL-domain candidate-pair probe for scripts/calibrate_embedding_thresholds.py (same format as pt_embedding_probe.json). Hand-curated regulatory vocabulary: acronym<->expansion pairs, inverse relation forms, and hard negatives (TUSD vs TUST, DEC vs FEC, micro vs minigeração, suspende vs religa). Calibration and holdout share no surface names.",
+  "baseline_thresholds": {"relations": 0.771, "types": 0.771, "entities": 0.59},
+  "calibration": {
+    "relations": {
+      "vocabulário regulatório": {
+        "celebra-contrato": ["celebra contrato com", "firma contrato com", "contrata"],
+        "conecta-a-rede": ["conecta-se à rede de", "acessa o sistema de distribuição de", "está conectado a"],
+        "fatura": ["fatura", "emite fatura para", "cobra"],
+        "aplica-se": ["aplica-se a", "é aplicável a"],
+        "revoga": ["revoga", "torna sem efeito"],
+        "fiscaliza": ["fiscaliza", "é fiscalizado por"],
+        "solicita": ["solicita", "requer", "apresenta solicitação de"],
+        "homologa-tarifa": ["homologa tarifa de"],
+        "suspende-fornecimento": ["suspende o fornecimento de", "corta o fornecimento de"],
+        "religa": ["religa", "restabelece o fornecimento de"],
+        "altera": ["altera", "dá nova redação a"]
+      }
+    },
+    "types": {
+      "vocabulário de tipos": {
+        "unidade-consumidora": ["unidade consumidora", "UC"],
+        "distribuidora": ["distribuidora", "concessionária de distribuição", "agente de distribuição"],
+        "consumidor": ["consumidor", "titular da unidade consumidora"],
+        "microgeracao": ["microgeração distribuída", "microgerador"],
+        "minigeracao": ["minigeração distribuída"],
+        "tarifa": ["tarifa"],
+        "tusd": ["tarifa de uso do sistema de distribuição", "TUSD"],
+        "resolucao-normativa": ["resolução normativa", "REN"],
+        "indicador-continuidade": ["indicador de continuidade"],
+        "subestacao": ["subestação"],
+        "ponto-conexao": ["ponto de conexão"]
+      }
+    },
+    "entities": {
+      "normas (same type)": {
+        "ren-1000": [["Resolução Normativa nº 1.000/2021", "norma"], ["REN 1000", "norma"], ["REN nº 1.000, de 7 de dezembro de 2021", "norma"]],
+        "ren-414": [["Resolução Normativa nº 414/2010", "norma"], ["REN 414", "norma"]],
+        "ren-482": [["REN 482/2012", "norma"]],
+        "ren-1059": [["Resolução Normativa nº 1.059/2023", "norma"]],
+        "lei-14300": [["Lei nº 14.300/2022", "norma"], ["Marco Legal da Geração Distribuída", "norma"]],
+        "prodist-m8": [["PRODIST Módulo 8", "norma"], ["Módulo 8 do PRODIST", "norma"]],
+        "prodist-m3": [["Módulo 3 do PRODIST", "norma"]]
+      },
+      "indicadores (sibling types)": {
+        "dec": [["DEC", "indicador de continuidade"], ["Duração Equivalente de Interrupção por Unidade Consumidora", "indicador coletivo"]],
+        "fec": [["FEC", "indicador de continuidade"], ["Frequência Equivalente de Interrupção por Unidade Consumidora", "indicador coletivo"]],
+        "dic": [["DIC", "indicador individual"], ["Duração de Interrupção Individual por Unidade Consumidora", "indicador de continuidade"]],
+        "fic": [["FIC", "indicador individual"]],
+        "dmic": [["DMIC", "indicador individual"]],
+        "drp": [["DRP", "indicador de tensão"], ["Duração Relativa da Transgressão de Tensão Precária", "indicador de conformidade"]],
+        "drc": [["DRC", "indicador de tensão"]]
+      }
+    }
+  },
+  "holdout": {
+    "relations": {
+      "vocabulário regulatório": {
+        "compensa-creditos": ["compensa", "abate o crédito de energia de", "utiliza créditos de"],
+        "ressarce": ["ressarce", "indeniza", "paga compensação a"],
+        "notifica": ["notifica", "comunica a", "envia notificação a"],
+        "instala": ["instala", "realiza a instalação de"],
+        "atende": ["atende", "presta serviço a", "é atendido por"],
+        "homologa": ["homologa", "aprova"],
+        "reclama": ["reclama junto a", "registra reclamação na ouvidoria de"],
+        "vistoria": ["vistoria", "realiza vistoria em", "inspeciona"],
+        "desliga": ["desliga", "interrompe"]
+      }
+    },
+    "types": {
+      "vocabulário de tipos": {
+        "geracao-distribuida": ["geração distribuída", "GD"],
+        "acessante": ["acessante", "usuário do sistema de distribuição"],
+        "ouvidoria": ["ouvidoria"],
+        "medidor": ["medidor", "sistema de medição", "equipamento de medição"],
+        "tust": ["tarifa de uso do sistema de transmissão", "TUST"],
+        "te": ["tarifa de energia", "TE"],
+        "bandeira": ["bandeira tarifária"],
+        "grupo-a": ["consumidor do grupo A", "unidade consumidora de alta tensão"],
+        "grupo-b": ["consumidor do grupo B", "unidade consumidora de baixa tensão"],
+        "interrupcao": ["interrupção", "falta de energia"],
+        "tensao": ["nível de tensão", "tensão de fornecimento"],
+        "credito": ["crédito de energia"]
+      }
+    },
+    "entities": {
+      "distribuidoras (same type)": {
+        "enel-sp": [["Enel Distribuição São Paulo", "distribuidora"], ["Enel SP", "distribuidora"], ["Eletropaulo", "distribuidora"]],
+        "enel-rj": [["Enel Distribuição Rio", "distribuidora"], ["Ampla", "distribuidora"]],
+        "cemig-d": [["Cemig Distribuição", "distribuidora"], ["CEMIG D", "distribuidora"]],
+        "light": [["Light Serviços de Eletricidade", "distribuidora"], ["Light", "distribuidora"]],
+        "copel": [["Copel Distribuição", "distribuidora"]],
+        "celesc": [["Celesc Distribuição", "distribuidora"]],
+        "cpfl-paulista": [["CPFL Paulista", "distribuidora"]]
+      },
+      "instituições do setor (sibling types)": {
+        "aneel": [["ANEEL", "agência reguladora"], ["Agência Nacional de Energia Elétrica", "autarquia"]],
+        "ons": [["ONS", "operador"], ["Operador Nacional do Sistema Elétrico", "entidade"]],
+        "ccee": [["CCEE", "entidade"], ["Câmara de Comercialização de Energia Elétrica", "câmara de comercialização"]],
+        "mme": [["MME", "ministério"], ["Ministério de Minas e Energia", "órgão"]],
+        "epe": [["EPE", "empresa pública"]],
+        "cnpe": [["Conselho Nacional de Política Energética", "conselho"]],
+        "abradee": [["Abradee", "associação"]]
+      }
+    }
+  }
+}

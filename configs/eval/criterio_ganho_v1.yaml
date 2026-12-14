@@ -1,0 +1,41 @@
+# PRÉ-REGISTRO — não editar depois do commit (docs/AVALIACAO_EXTRACAO_TRIPLAS_REGULATORIAS.md, §4.3).
+# Critério de ganho da abordagem normativa sobre a legacy, fixado antes de qualquer rodada comparativa.
+# Lido por scripts/pt_eval/bootstrap_pareado.py. A nova abordagem substitui a atual só se TODOS valerem.
+versao: 1
+registrado_em: 2026-12-09
+comparacao:
+  unidade: dispositivo            # pareamento por dispositivo do gold
+  reamostras: 10000               # bootstrap estratificado (estratos da amostra do §4.3)
+  confianca: 0.95
+  semente: 20261209
+criterios:
+  - id: 1
+    nome: f1_triplas_nao_piora
+    metrica: f1_triplas           # casamento após canonicalização (variante estrita)
+    teste: limite_inferior_ic_delta
+    limiar: -0.01                 # IC95% de ΔF1 com limite inferior > -1 pp
+    requer_gold: true
+  - id: 2
+    nome: acuracia_qualificadores_sobe
+    metrica: acuracia_qualificadores   # prazo + condição + exceção somados
+    teste: delta_e_limite_inferior
+    delta_minimo: 0.10            # +10 pp
+    limiar: 0.0                   # e limite inferior do IC95% > 0
+    requer_gold: true
+  - id: 3
+    nome: rastreabilidade_um_dispositivo
+    metrica: taxa_rastreavel      # fração de triplas atribuídas exatamente ao dispositivo gold
+    teste: valor_minimo
+    limiar: 0.95
+    requer_gold: false            # pode ser aproximado sem gold pela fração com 1 dispositivo
+  - id: 4
+    nome: duplicatas_nao_pioram
+    metrica: taxa_duplicata_perdida    # scripts/pt_eval/score_merge_gold.py, por estrato
+    teste: nao_piora_alem_do_ic   # em nenhum estrato o aumento passa do IC (Wilson 95%)
+    requer_gold: true
+  - id: 5
+    nome: custo_ate_2x
+    metrica: custo_por_dispositivo
+    teste: razao_maxima
+    limiar: 2.0                   # custo novo / custo legacy <= 2
+    requer_gold: false

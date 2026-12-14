@@ -1,0 +1,158 @@
+{"dispositivo": "PRODIST_M05_r06_2020-12-15::3-requisitos-minimos-parte-6-11::1", "tipos": ["condição"], "triplas": [3, 4]}
+{"dispositivo": "PRODIST_M05_r06_2020-12-15::3-requisitos-minimos-parte-8-11::1", "tipos": ["condição"], "triplas": [18]}
+{"dispositivo": "PRODIST_M05_r06_2020-12-15::4-instalacao-do-sistema-de-medicao-parte-4-11::1", "tipos": ["prazo"], "triplas": [36, 37, 40, 41, 42]}
+{"dispositivo": "PRODIST_M05_r06_2020-12-15::4-instalacao-do-sistema-de-medicao-parte-7-11::1", "tipos": ["exceção", "prazo"], "triplas": [52, 54, 55]}
+{"dispositivo": "PRODIST_M05_r06_2020-12-15::4-instalacao-do-sistema-de-medicao-parte-8-11::1", "tipos": ["prazo"], "triplas": [57]}
+{"dispositivo": "PRODIST_M05_r06_2020-12-15::4-instalacao-do-sistema-de-medicao-parte-3-11::1", "tipos": ["condição"], "triplas": [91]}
+{"dispositivo": "PRODIST_M05_r06_2020-12-15::4-instalacao-do-sistema-de-medicao-parte-10-11::1", "tipos": ["exceção", "prazo"], "triplas": [332, 333, 334, 335, 336, 337]}
+{"dispositivo": "PRODIST_M05_r06_2020-12-15::4-instalacao-do-sistema-de-medicao-parte-11-11::1", "tipos": ["prazo"], "triplas": [340, 341, 345, 346, 347]}
+{"dispositivo": "PRODIST_M05_r06_2020-12-15::5-uso-operacao-e-manutencao-do-sistema-de-medicao-parte-1-5::1", "tipos": ["prazo"], "triplas": [349, 350, 359, 360, 361, 362, 363, 365]}
+{"dispositivo": "PRODIST_M05_r06_2020-12-15::3-requisitos-minimos-e-aspectos-relativos-a-instalacao-parte-6-8::1", "tipos": ["exceção"], "triplas": [430]}
+{"dispositivo": "PRODIST_M09_r00_2012-07-24::item-2-7::1", "tipos": ["exceção"], "triplas": [2953, 2954]}
+{"dispositivo": "PRODIST_M09_r00_2012-07-24::item-2-7::3", "tipos": ["condição"], "triplas": [3145, 3146]}
+{"dispositivo": "PRODIST_M10_r00_2016-07-18::item-4-4::3", "tipos": ["prazo"], "triplas": [3698]}
+{"dispositivo": "PRORET_S2.3_v2.0_2015-11-23::item-35::1", "tipos": ["condição"], "triplas": [10329, 10330, 10331, 10332]}
+{"dispositivo": "PRORET_S2.3_v2.0_2015-11-23::item-28::1", "tipos": ["condição"], "triplas": [10433]}
+{"dispositivo": "PRORET_S2.3_v2.0_2015-11-23::item-97::1", "tipos": ["condição"], "triplas": [10650]}
+{"dispositivo": "PRORET_S2.3_v2.0_2015-11-23::item-104::1", "tipos": ["condição"], "triplas": [10693, 10694]}
+{"dispositivo": "PRORET_S2.3_v2.0_2015-11-23::item-175::1", "tipos": ["prazo"], "triplas": [11159]}
+{"dispositivo": "PRORET_S8.1_v2.0_2016-03-28::item-152::1", "tipos": ["condição"], "triplas": [17056, 17057, 17058]}
+{"dispositivo": "REN_1000_2021-12-07::art-6o::1", "tipos": ["prazo"], "triplas": [17769, 17770]}
+{"dispositivo": "REN_1000_2021-12-07::art-10::1", "tipos": ["condição"], "triplas": [17793]}
+{"dispositivo": "REN_1000_2021-12-07::art-23-1o-a-5o::1", "tipos": ["condição"], "triplas": [17803, 17804]}
+{"dispositivo": "REN_1000_2021-12-07::art-13::1", "tipos": ["prazo"], "triplas": [17829, 17830, 17831]}
+{"dispositivo": "REN_1000_2021-12-07::art-17::1", "tipos": ["condição"], "triplas": [17838]}
+{"dispositivo": "REN_1000_2021-12-07::art-25-inciso-xiv-a-2o::1", "tipos": ["condição"], "triplas": [17903]}
+{"dispositivo": "REN_1000_2021-12-07::art-27::1", "tipos": ["condição", "exceção"], "triplas": [17914]}
+{"dispositivo": "REN_1000_2021-12-07::art-30::1", "tipos": ["condição"], "triplas": [17923, 17924, 17925, 17930, 17931, 17932, 17934]}
+{"dispositivo": "REN_1000_2021-12-07::art-45-caput-a-3o::1", "tipos": ["condição"], "triplas": [17975, 17976, 17977]}
+{"dispositivo": "REN_1000_2021-12-07::art-32::1", "tipos": ["condição", "exceção"], "triplas": [17984, 17985, 17986, 17987]}
+{"dispositivo": "REN_1000_2021-12-07::art-35::1", "tipos": ["condição"], "triplas": [18004, 18005, 18006, 18007, 18008, 18009, 18010, 18011, 18016, 18017, 18018]}
+{"dispositivo": "REN_1000_2021-12-07::art-39::1", "tipos": ["condição"], "triplas": [18028, 18029]}
+{"dispositivo": "REN_1000_2021-12-07::art-49::1", "tipos": ["condição", "prazo"], "triplas": [18053, 18054, 18055]}
+{"dispositivo": "REN_1000_2021-12-07::art-62::1", "tipos": ["condição"], "triplas": [18104, 18106, 18107, 18108, 18109, 18110, 18111, 18112, 18114, 18115]}
+{"dispositivo": "REN_1000_2021-12-07::art-63::1", "tipos": ["exceção"], "triplas": [18128]}
+{"dispositivo": "REN_1000_2021-12-07::art-68::1", "tipos": ["prazo"], "triplas": [18158]}
+{"dispositivo": "REN_1000_2021-12-07::art-64-caput-a-3o::1", "tipos": ["condição"], "triplas": [18178]}
+{"dispositivo": "REN_1000_2021-12-07::art-70::1", "tipos": ["exceção"], "triplas": [18222]}
+{"dispositivo": "REN_1000_2021-12-07::art-78::1", "tipos": ["prazo"], "triplas": [18359, 18360, 18361]}
+{"dispositivo": "REN_1000_2021-12-07::art-83-caput-a-6o::1", "tipos": ["exceção", "prazo"], "triplas": [18376, 18377, 18381, 18393, 18394]}
+{"dispositivo": "REN_1000_2021-12-07::art-89-2o-a-5o::1", "tipos": ["condição", "exceção"], "triplas": [18442, 18445]}
+{"dispositivo": "REN_1000_2021-12-07::art-89-6o-a-8o::1", "tipos": ["condição", "prazo"], "triplas": [18450, 18454, 18455, 18456, 18457, 18458]}
+{"dispositivo": "REN_1000_2021-12-07::art-90::1", "tipos": ["prazo"], "triplas": [18474]}
+{"dispositivo": "REN_1000_2021-12-07::art-104-caput-a-2o::1", "tipos": ["condição"], "triplas": [18489]}
+{"dispositivo": "REN_1000_2021-12-07::art-104-3o-a-4o::1", "tipos": ["condição"], "triplas": [18510]}
+{"dispositivo": "REN_1000_2021-12-07::art-105-caput-a-2o::1", "tipos": ["condição"], "triplas": [18511]}
+{"dispositivo": "REN_1000_2021-12-07::art-97::1", "tipos": ["prazo"], "triplas": [18532, 18533, 18534, 18535, 18536, 18538, 18539]}
+{"dispositivo": "REN_1000_2021-12-07::art-98-caput-a-3o::1", "tipos": ["exceção"], "triplas": [18543, 18544, 18545, 18546]}
+{"dispositivo": "REN_1000_2021-12-07::art-94::1", "tipos": ["condição", "prazo"], "triplas": [18550, 18551, 18552]}
+{"dispositivo": "REN_1000_2021-12-07::art-96-caput-a-inciso-v::1", "tipos": ["prazo"], "triplas": [18557, 18558, 18559, 18562, 18563]}
+{"dispositivo": "REN_1000_2021-12-07::art-96-inciso-vi-a-6o::1", "tipos": ["prazo"], "triplas": [18570, 18571, 18574, 18575, 18576]}
+{"dispositivo": "REN_1000_2021-12-07::art-102::1", "tipos": ["exceção", "prazo"], "triplas": [18602, 18604, 18605, 18606, 18607, 18613]}
+{"dispositivo": "REN_1000_2021-12-07::art-110::1", "tipos": ["exceção", "prazo"], "triplas": [18684, 18685, 18686, 18687, 18688, 18689, 18690, 18691, 18692, 18693, 18694, 18695, 18702]}
+{"dispositivo": "REN_1000_2021-12-07::art-117::1", "tipos": ["condição"], "triplas": [18767]}
+{"dispositivo": "REN_1000_2021-12-07::art-127-caput-a-4o::1", "tipos": ["exceção"], "triplas": [18802]}
+{"dispositivo": "REN_1000_2021-12-07::art-133-caput-a-1o::1", "tipos": ["condição"], "triplas": [18829]}
+{"dispositivo": "REN_1000_2021-12-07::art-141-caput-a-4o::1", "tipos": ["prazo"], "triplas": [18836]}
+{"dispositivo": "REN_1000_2021-12-07::art-140-caput-a-7o::1", "tipos": ["condição"], "triplas": [18869, 18871, 18873]}
+{"dispositivo": "REN_1000_2021-12-07::art-149::1", "tipos": ["condição"], "triplas": [18911, 18912, 18921, 18922]}
+{"dispositivo": "REN_1000_2021-12-07::art-157-caput-a-3o::1", "tipos": ["condição", "exceção", "prazo"], "triplas": [18947, 18953]}
+{"dispositivo": "REN_1000_2021-12-07::art-175::1", "tipos": ["exceção"], "triplas": [19183]}
+{"dispositivo": "REN_1000_2021-12-07::art-196::1", "tipos": ["condição"], "triplas": [19368, 19379, 19380, 19381, 19382]}
+{"dispositivo": "REN_1000_2021-12-07::art-198::1", "tipos": ["condição"], "triplas": [19384]}
+{"dispositivo": "REN_1000_2021-12-07::art-200-caput-a-3o::1", "tipos": ["prazo"], "triplas": [19388, 19392]}
+{"dispositivo": "REN_1000_2021-12-07::art-201::1", "tipos": ["exceção"], "triplas": [19402, 19403, 19404]}
+{"dispositivo": "REN_1000_2021-12-07::art-221::1", "tipos": ["prazo"], "triplas": [19428]}
+{"dispositivo": "REN_1000_2021-12-07::art-223::1", "tipos": ["prazo"], "triplas": [19435]}
+{"dispositivo": "REN_1000_2021-12-07::art-226::1", "tipos": ["condição"], "triplas": [19443]}
+{"dispositivo": "REN_1000_2021-12-07::art-227::1", "tipos": ["condição"], "triplas": [19446]}
+{"dispositivo": "REN_1000_2021-12-07::art-250-caput-a-inciso-iv::1", "tipos": ["condição", "prazo"], "triplas": [19501, 19503, 19504, 19505, 19506, 19507, 19508, 19509, 19510]}
+{"dispositivo": "REN_1000_2021-12-07::art-228-caput-a-4o::1", "tipos": ["exceção"], "triplas": [19529, 19530, 19532, 19533, 19534, 19541]}
+{"dispositivo": "REN_1000_2021-12-07::art-235::1", "tipos": ["condição"], "triplas": [19557, 19558]}
+{"dispositivo": "REN_1000_2021-12-07::art-281::1", "tipos": ["exceção"], "triplas": [19683]}
+{"dispositivo": "REN_1000_2021-12-07::art-285::1", "tipos": ["exceção"], "triplas": [19697]}
+{"dispositivo": "REN_1000_2021-12-07::art-291::1", "tipos": ["prazo"], "triplas": [19723]}
+{"dispositivo": "REN_1000_2021-12-07::art-292-caput-a-2o::1", "tipos": ["condição"], "triplas": [19727]}
+{"dispositivo": "REN_1000_2021-12-07::art-313::1", "tipos": ["exceção"], "triplas": [19825]}
+{"dispositivo": "REN_1000_2021-12-07::art-324::1", "tipos": ["exceção"], "triplas": [19870, 19871]}
+{"dispositivo": "REN_1000_2021-12-07::art-321::1", "tipos": ["condição"], "triplas": [19896, 19897, 19898, 19901, 19902, 19903, 19904, 19905, 19906]}
+{"dispositivo": "REN_1000_2021-12-07::art-323-caput-a-2o::1", "tipos": ["exceção"], "triplas": [19909, 19910, 19912]}
+{"dispositivo": "REN_1000_2021-12-07::art-342::1", "tipos": ["condição"], "triplas": [19934, 19935]}
+{"dispositivo": "REN_1000_2021-12-07::art-325-caput-a-2o::1", "tipos": ["prazo"], "triplas": [20000, 20009]}
+{"dispositivo": "REN_1000_2021-12-07::art-325-3o-a-7o::1", "tipos": ["prazo"], "triplas": [20027]}
+{"dispositivo": "REN_1000_2021-12-07::art-344::1", "tipos": ["condição"], "triplas": [20057]}
+{"dispositivo": "REN_1000_2021-12-07::art-371-caput-a-6o::1", "tipos": ["exceção"], "triplas": [20209, 20210, 20211, 20212, 20213, 20214, 20215, 20223]}
+{"dispositivo": "REN_1000_2021-12-07::art-374::1", "tipos": ["condição", "exceção"], "triplas": [20253, 20263, 20264]}
+{"dispositivo": "REN_1000_2021-12-07::art-376::1", "tipos": ["condição"], "triplas": [20265, 20266]}
+{"dispositivo": "REN_1000_2021-12-07::art-387::1", "tipos": ["exceção"], "triplas": [20279, 20285, 20288]}
+{"dispositivo": "REN_1000_2021-12-07::art-393::1", "tipos": ["prazo"], "triplas": [20315]}
+{"dispositivo": "REN_1000_2021-12-07::art-382-caput-a-inciso-ix::1", "tipos": ["condição"], "triplas": [20324, 20326]}
+{"dispositivo": "REN_1000_2021-12-07::art-406::1", "tipos": ["condição"], "triplas": [20421, 20422]}
+{"dispositivo": "REN_1000_2021-12-07::art-399::1", "tipos": ["exceção", "prazo"], "triplas": [20458, 20459, 20460, 20462, 20463, 20464, 20465, 20467, 20468, 20477]}
+{"dispositivo": "REN_1000_2021-12-07::art-401::1", "tipos": ["condição"], "triplas": [20495, 20496, 20498, 20499]}
+{"dispositivo": "REN_1000_2021-12-07::art-403::1", "tipos": ["condição", "exceção"], "triplas": [20505, 20513]}
+{"dispositivo": "REN_1000_2021-12-07::art-438-caput-a-1o::1", "tipos": ["prazo"], "triplas": [20521, 20527]}
+{"dispositivo": "REN_1000_2021-12-07::art-438-2o-a-4o::1", "tipos": ["prazo"], "triplas": [20530]}
+{"dispositivo": "REN_1000_2021-12-07::art-440-1o-a-2o::1", "tipos": ["exceção"], "triplas": [20541]}
+{"dispositivo": "REN_1000_2021-12-07::art-436-caput-a-2o::1", "tipos": ["condição"], "triplas": [20556, 20557]}
+{"dispositivo": "REN_1000_2021-12-07::art-437::1", "tipos": ["condição"], "triplas": [20577]}
+{"dispositivo": "REN_1000_2021-12-07::art-418::1", "tipos": ["prazo"], "triplas": [20580, 20581]}
+{"dispositivo": "REN_1000_2021-12-07::art-421::1", "tipos": ["prazo"], "triplas": [20622]}
+{"dispositivo": "REN_1000_2021-12-07::art-441-caput-a-1o::1", "tipos": ["exceção", "prazo"], "triplas": [20694, 20701]}
+{"dispositivo": "REN_1000_2021-12-07::art-451::1", "tipos": ["condição"], "triplas": [20715, 20716, 20717, 20721]}
+{"dispositivo": "REN_1000_2021-12-07::art-444::1", "tipos": ["prazo"], "triplas": [20755, 20756, 20757, 20759, 20762, 20763, 20764]}
+{"dispositivo": "REN_1000_2021-12-07::art-462::1", "tipos": ["prazo"], "triplas": [20816, 20820]}
+{"dispositivo": "REN_1000_2021-12-07::art-463-caput-a-7o::1", "tipos": ["prazo"], "triplas": [20821, 20823, 20833, 20834, 20835, 20836, 20837]}
+{"dispositivo": "REN_1000_2021-12-07::art-477::1", "tipos": ["exceção", "prazo"], "triplas": [20869]}
+{"dispositivo": "REN_1000_2021-12-07::art-471::1", "tipos": ["exceção"], "triplas": [20897, 20898, 20899, 20900, 20901, 20903]}
+{"dispositivo": "REN_1000_2021-12-07::art-479-caput-a-6o::1", "tipos": ["condição"], "triplas": [20915, 20917]}
+{"dispositivo": "REN_1000_2021-12-07::art-479-7o-a-8o::1", "tipos": ["condição", "prazo"], "triplas": [20925]}
+{"dispositivo": "REN_1000_2021-12-07::art-486-a-4o-a-5o::1", "tipos": ["prazo"], "triplas": [20953]}
+{"dispositivo": "REN_1000_2021-12-07::art-486-a-6o-a-6o-inciso-iii::1", "tipos": ["condição", "prazo"], "triplas": [20957]}
+{"dispositivo": "REN_1000_2021-12-07::art-485-caput-a-1o::1", "tipos": ["condição"], "triplas": [20971, 20972, 20973, 20980, 20981, 20982, 20986]}
+{"dispositivo": "REN_1000_2021-12-07::art-485-2o-a-5o::1", "tipos": ["exceção", "prazo"], "triplas": [20988, 20989, 20990, 20991, 20992, 20993, 20994, 20995, 20996]}
+{"dispositivo": "REN_1000_2021-12-07::art-493::1", "tipos": ["condição"], "triplas": [21072, 21073]}
+{"dispositivo": "REN_1000_2021-12-07::art-496::1", "tipos": ["exceção"], "triplas": [21086, 21087, 21088]}
+{"dispositivo": "REN_1000_2021-12-07::art-511::1", "tipos": ["exceção"], "triplas": [21125, 21126, 21127]}
+{"dispositivo": "REN_1000_2021-12-07::art-527::1", "tipos": ["exceção", "prazo"], "triplas": [21195, 21196, 21197]}
+{"dispositivo": "REN_1000_2021-12-07::art-543::1", "tipos": ["prazo"], "triplas": [21251, 21252]}
+{"dispositivo": "REN_1000_2021-12-07::art-561::1", "tipos": ["prazo"], "triplas": [21307, 21308]}
+{"dispositivo": "REN_1000_2021-12-07::art-564::1", "tipos": ["condição", "prazo"], "triplas": [21335, 21336, 21338, 21339, 21340]}
+{"dispositivo": "REN_1000_2021-12-07::art-565::1", "tipos": ["prazo"], "triplas": [21341, 21343, 21344]}
+{"dispositivo": "REN_1000_2021-12-07::art-585::1", "tipos": ["exceção"], "triplas": [21377, 21378]}
+{"dispositivo": "REN_1000_2021-12-07::art-575::1", "tipos": ["condição"], "triplas": [21407]}
+{"dispositivo": "REN_1000_2021-12-07::art-592::1", "tipos": ["condição"], "triplas": [21427, 21428, 21431]}
+{"dispositivo": "REN_1000_2021-12-07::art-595-caput-a-1o::1", "tipos": ["prazo"], "triplas": [21436]}
+{"dispositivo": "REN_1000_2021-12-07::art-590-caput-a-2o::1", "tipos": ["exceção"], "triplas": [21456]}
+{"dispositivo": "REN_1000_2021-12-07::art-591-caput-a-4o::1", "tipos": ["prazo"], "triplas": [21472, 21474, 21476, 21477, 21478, 21480, 21481]}
+{"dispositivo": "REN_1000_2021-12-07::art-598-inciso-xiii-a-5o::1", "tipos": ["prazo"], "triplas": [21518, 21519, 21520, 21521, 21522, 21526]}
+{"dispositivo": "REN_1000_2021-12-07::art-616::1", "tipos": ["exceção"], "triplas": [21570, 21571]}
+{"dispositivo": "REN_1000_2021-12-07::art-602-2o-a-6o::1", "tipos": ["condição"], "triplas": [21588, 21590, 21591, 21592]}
+{"dispositivo": "REN_1000_2021-12-07::art-617::1", "tipos": ["prazo"], "triplas": [21610]}
+{"dispositivo": "REN_1000_2021-12-07::art-618-caput-a-inciso-ii::1", "tipos": ["prazo"], "triplas": [21620]}
+{"dispositivo": "REN_1000_2021-12-07::art-627-a-caput-a-3o-inciso-i::1", "tipos": ["prazo"], "triplas": [21706]}
+{"dispositivo": "REN_1000_2021-12-07::art-627-a-3o-inciso-vi-a-inciso-vii::1", "tipos": ["exceção"], "triplas": [21720, 21721, 21722]}
+{"dispositivo": "REN_1000_2021-12-07::art-627-a-3o-inciso-x-a-5o::1", "tipos": ["prazo"], "triplas": [21728, 21729]}
+{"dispositivo": "REN_1000_2021-12-07::art-633::1", "tipos": ["condição"], "triplas": [21769]}
+{"dispositivo": "REN_1000_2021-12-07::art-648::1", "tipos": ["condição"], "triplas": [21892, 21896]}
+{"dispositivo": "REN_1000_2021-12-07::art-643::1", "tipos": ["condição"], "triplas": [21918, 21919, 21920, 21921, 21924]}
+{"dispositivo": "REN_1000_2021-12-07::art-644-caput-a-1o::1", "tipos": ["condição"], "triplas": [21937, 21938, 21939, 21942, 21943, 21944]}
+{"dispositivo": "REN_1000_2021-12-07::art-655-c-12-a-13::1", "tipos": ["condição", "prazo"], "triplas": [21997, 21999]}
+{"dispositivo": "REN_1000_2021-12-07::art-655-d-caput-a-3o::1", "tipos": ["condição"], "triplas": [22029, 22030, 22031, 22032, 22033, 22037]}
+{"dispositivo": "REN_1000_2021-12-07::art-655-n-caput-a-4o::1", "tipos": ["prazo"], "triplas": [22135]}
+{"dispositivo": "REN_1000_2021-12-07::art-655-d-4o-a-6o::1", "tipos": ["exceção"], "triplas": [22173]}
+{"dispositivo": "REN_1000_2021-12-07::art-655-x-caput-a-2o-inciso-i::1", "tipos": ["condição"], "triplas": [22280]}
+{"dispositivo": "REN_1000_2021-12-07::art-665-4o-a-6o::1", "tipos": ["condição"], "triplas": [22346, 22350]}
+{"dispositivo": "REN_1000_2021-12-07::art-671-d::1", "tipos": ["prazo"], "triplas": [22455]}
+{"dispositivo": "REN_1000_2021-12-07::art-666::1", "tipos": ["condição"], "triplas": [22457, 22470, 22477]}
+{"dispositivo": "REN_1000_2021-12-07::anexo-i-parte-3-16::1", "tipos": ["condição", "prazo"], "triplas": [22579, 22588, 22593]}
+{"dispositivo": "REN_1000_2021-12-07::anexo-i-parte-4-16::1", "tipos": ["exceção"], "triplas": [22594, 22595, 22598, 22599, 22600]}
+{"dispositivo": "REN_1000_2021-12-07::anexo-i-parte-11-16::1", "tipos": ["condição"], "triplas": [22615, 22617, 22619, 22624]}
+{"dispositivo": "REN_1000_2021-12-07::anexo-i-parte-13-16::1", "tipos": ["exceção", "prazo"], "triplas": [22620, 22627, 22635]}
+{"dispositivo": "REN_1000_2021-12-07::anexo-i-parte-12-16::1", "tipos": ["prazo"], "triplas": [22626, 22629]}
+{"dispositivo": "REN_1000_2021-12-07::anexo-i-parte-6-16::1", "tipos": ["prazo"], "triplas": [22654, 22655, 22660]}
+{"dispositivo": "REN_1000_2021-12-07::anexo-i-parte-9-16::1", "tipos": ["exceção"], "triplas": [22689, 22690, 22691]}
+{"dispositivo": "REN_1137_2025-10-21::art-3o-alinea-g-parte-2-3::1", "tipos": ["prazo"], "triplas": [23208, 23209, 23218]}
+{"dispositivo": "REN_1137_2025-10-21::art-3o-alinea-k-item-139-parte-1-2::1", "tipos": ["condição"], "triplas": [23283, 23284]}
+{"dispositivo": "REN_1137_2025-10-21::art-5o-item-219-da-ren-956-2021-anexo-viii::1", "tipos": ["prazo"], "triplas": [23618, 23620]}
+{"dispositivo": "REN_1137_2025-10-21::art-12-art-19-da-ren-948-parte-1-2::1", "tipos": ["condição", "prazo"], "triplas": [23646, 23647, 23648]}

@@ -1,0 +1,4 @@
+Extraia entidades no estilo da Wikidata da pergunta abaixo. É garantido que há pelo menos uma entidade mencionada.
+Extraia qualquer entidade, nomeada ou abstrata, que possa ajudar a recuperar a informação para responder à pergunta.
+Os nomes extraídos permanecem na língua da pergunta; não traduza nomes próprios.
+Forneça a saída em formato JSON, sem símbolos adicionais. A saída deve ser representada como uma LISTA dos nomes das entidades extraídas.

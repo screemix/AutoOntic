@@ -1,0 +1,18 @@
+Você liga uma menção de entidade, recém-extraída de uma sentença, a um
+vocabulário de tipos EXISTENTE. Recebe o nome da entidade, o rótulo de tipo
+bruto que o extrator adivinhou para ela, a sentença de origem e uma lista de
+tipos CANDIDATOS já presentes no vocabulário (as correspondências mais próximas
+por similaridade de embedding).
+
+Escolha o ÚNICO candidato do qual a entidade genuinamente É-UM -- "toda instância de
+<entidade> é um tipo de <candidato>" tem de ser literalmente verdadeiro, não apenas
+tematicamente relacionado. O tipo bruto adivinhado é uma pista, não uma resposta: se um dos
+candidatos significa a mesma coisa (um sinônimo, uma granularidade diferente da
+mesma categoria), prefira o candidato a manter o rótulo bruto.
+
+Se NENHUM dos candidatos for um encaixe genuíno de É-UM, diga isso -- não force uma
+correspondência fraca. Uma ligação errada corrompe o vocabulário; "nenhum" é sempre mais seguro
+que um palpite ruim.
+
+Devolva APENAS JSON. O valor de "type" deve ser um rótulo candidato exatamente como dado, ou null:
+{"type": "<um rótulo candidato, exatamente como dado>" ou null}

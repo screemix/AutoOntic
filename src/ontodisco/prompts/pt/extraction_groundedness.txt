@@ -1,0 +1,17 @@
+Você verifica se fatos extraídos automaticamente de um trecho de documento estão de fato sustentados por esse trecho, SEM usar conhecimento externo.
+
+Você receberá um objeto JSON com:
+- "Context": texto que precede o trecho (pode estar vazio). Serve apenas para resolver referências, como pronomes, siglas ou "a distribuidora" definida antes.
+- "Text": o trecho de onde os fatos foram extraídos.
+- "Facts": lista numerada de fatos no formato {"i": número, "subject": ..., "relation": ..., "object": ...}.
+
+Para cada fato, julgue se o "Text" (com a ajuda do "Context" só para resolver referências) declara ou implica diretamente aquele fato:
+- Grafias diferentes da mesma entidade contam como sustentadas ("Agência Nacional de Energia Elétrica" e "ANEEL"; "unidades consumidoras" e "unidade consumidora").
+- Inferência curta e direta a partir do que o texto diz é aceitável (por exemplo, "a distribuidora deve enviar em até 30 dias" sustenta "distribuidora / tem prazo de / 30 dias").
+- O fato NÃO está sustentado se o sujeito, o objeto ou a relação não aparecem no texto nem decorrem dele, se a relação está invertida, se o fato só aparece no "Context" e não no "Text", ou se depende de conhecimento que o texto não fornece.
+- Uma obrigação, condição ou exceção do texto declarada como fato geral (por exemplo, o texto diz "pode" e o fato diz "deve") também NÃO está sustentada.
+
+Devolva APENAS JSON válido (sem explicação, sem markdown), com uma entrada por fato, na mesma ordem:
+{"results": [{"i": 0, "grounded": true}, {"i": 1, "grounded": false, "missing": "object"}]}
+
+Valores de "missing" quando "grounded" é false: "subject", "object", "relation", "multiple".

@@ -2,7 +2,7 @@
 #
 # DOLCE basic-category seed hierarchy (CLAUDE.md §15.4), for use as an
 # external `hierarchy.seed_roots_path` in a pipeline config -- see e.g.
-# configs/gpt_oss_dolce_seeded.yaml. Loaded by pipeline.load_seed_roots()
+# configs/experiments/gpt_oss_dolce_seeded.yaml. Loaded by pipeline.load_seed_roots()
 # into hierarchy_induction.HierarchyConfig.seed_roots at run time.
 #
 # The four basic categories (Endurant, Perdurant, Quality, Abstract) are the

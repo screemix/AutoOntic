@@ -1,0 +1,53 @@
+{
+  "sentences": [
+    {
+      "id": "bib",
+      "text": "A Biblioteca Municipal é uma biblioteca pública na cidade de Riverton.",
+      "types": ["biblioteca pública", "cidade"],
+      "triples": [
+        {
+          "subject": "Biblioteca Municipal",
+          "relation": "localizado em",
+          "object": "Riverton",
+          "subject_type": "biblioteca pública",
+          "object_type": "cidade"
+        }
+      ]
+    },
+    {
+      "id": "curie",
+      "text": "Marie Curie nasceu em 7 de novembro de 1867 em Varsóvia.",
+      "types": ["pessoa", "data", "cidade"],
+      "triples": [
+        {
+          "subject": "Marie Curie",
+          "relation": "data de nascimento",
+          "object": "7 de novembro de 1867",
+          "subject_type": "pessoa",
+          "object_type": "data"
+        },
+        {
+          "subject": "Marie Curie",
+          "relation": "local de nascimento",
+          "object": "Varsóvia",
+          "subject_type": "pessoa",
+          "object_type": "cidade"
+        }
+      ]
+    },
+    {
+      "id": "premio",
+      "text": "Marie Curie recebeu o Prêmio Nobel de Física em 1903.",
+      "types": ["pessoa", "prêmio", "ano"],
+      "triples": [
+        {
+          "subject": "Marie Curie",
+          "relation": "prêmio recebido",
+          "object": "Prêmio Nobel de Física",
+          "subject_type": "pessoa",
+          "object_type": "prêmio"
+        }
+      ]
+    }
+  ]
+}
