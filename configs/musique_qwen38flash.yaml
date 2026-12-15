@@ -26,8 +26,8 @@ output_dir: "./output"
 # ── LLM client ────────────────────────────────────────────────────────────────
 llm:
   model: "Qwen/Qwen3.8-Flash-Next-FP8"
-  api_key_env: "AIRI_KEY"       # name of the env var holding the key -- never put the key itself here
-  base_url: "https://inference.airi.net/v1"
+  api_key_env: "EMPTY_KEY"
+  base_url: "https://localhost:1337/v1"
   proxy_key_env: null            # optional: name of an env var holding an HTTP(S) proxy URL, used for
                                   # every LLM call this pipeline makes (extraction + all 5 steps); null
                                   # (default) means no proxy -- a direct connection to base_url

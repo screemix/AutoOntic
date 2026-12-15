@@ -178,7 +178,7 @@ def main():
     parser.add_argument("--limit", type=int, default=None,
                         help="Only process the first N QUESTIONS (samples, ~20 paragraphs each) "
                              "-- worth sanity-checking on a small slice before the full ~4k-chunk run.")
-    parser.add_argument("--en", action="store_true",
+    parser.add_argument("--ru", action="store_true",
                         help="Use Russian prompts regardless of the config language.")
     args = parser.parse_args()
 
