@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
@@ -164,11 +165,14 @@ def default_output_path(input_path: Path) -> Path:
     return input_path.with_name(f"{input_path.stem}_preprocessed.json")
 
 
-def print_registry() -> None:
-    print("Supported datasets (short name -- default raw input):")
+def log_registry() -> None:
+    """Log the dataset registry table in a single call, so the rows stay
+    under one timestamp instead of one timestamp per line."""
+    lines = ["Supported datasets (short name -- default raw input):"]
     for name in sorted(DATASETS):
         spec = DATASETS[name]
-        print(f"  {name:<12} {spec.default_input:<55} {spec.description}")
+        lines.append(f"  {name:<12} {spec.default_input:<55} {spec.description}")
+    logger.info("%s", "\n".join(lines))
 
 
 # ---------------------------------------------------------------------------
@@ -201,7 +205,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.list:
-        print_registry()
+        log_registry()
         return
     if args.dataset is None:
         parser.error("--dataset is required -- use --list to see the supported datasets")
@@ -209,10 +213,11 @@ def main() -> None:
     spec = DATASETS[args.dataset]
     input_path = Path(args.input) if args.input else Path(spec.default_input)
     if not input_path.is_file():
-        raise SystemExit(
-            f"Raw dataset not found: {input_path}\n"
-            f"Place the raw file there or pass --input <path>."
+        logger.error(
+            "Raw dataset not found: %s. Place the raw file there or pass --input <path>.",
+            input_path,
         )
+        sys.exit(1)
 
     logger.info("Loading raw dataset %s (dataset '%s')...", input_path, args.dataset)
     raw = load_raw_dataset(input_path)
@@ -221,11 +226,12 @@ def main() -> None:
     try:
         preprocessed = spec.convert(raw)
     except (KeyError, TypeError) as exc:
-        raise SystemExit(
-            f"Failed to convert '{args.dataset}': the raw file does not match the "
-            f"expected format (see the docstring of {spec.convert.__name__}). "
-            f"Original error: {exc!r}"
-        ) from exc
+        logger.error(
+            "Failed to convert '%s': the raw file does not match the expected "
+            "format (see the docstring of %s). Original error: %r",
+            args.dataset, spec.convert.__name__, exc,
+        )
+        sys.exit(1)
     if not preprocessed:
         logger.warning("The converted dataset is empty -- check the input file.")
 
