@@ -161,11 +161,15 @@ def convert_mine(raw: Any) -> dict:
     {"id": ..., "topic": ..., "content": ...} records.
 
     Each essay's content is split into paragraphs on blank lines ("\\n\\n");
-    whitespace-only paragraphs are dropped. Returns {essay_id: [paragraph, ...]}.
+    the FIRST paragraph is skipped and whitespace-only paragraphs are dropped.
+    Returns {essay_id: [paragraph, ...]}.
+
+    NOTE: an essay whose content is a single paragraph (no blank line) ends
+    up with an empty paragraph list after the skip.
     """
     id2texts: dict = {}
     for essay in raw:
-        paragraphs = [p for p in essay["content"].split("\n\n") if p.strip()]
+        paragraphs = [p for p in essay["content"].split("\n\n")[1:] if p.strip()]
         id2texts[essay["id"]] = paragraphs
     return id2texts
 
