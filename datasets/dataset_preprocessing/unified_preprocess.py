@@ -2,11 +2,10 @@ r"""
 Unified dataset preprocessing -- prepare a raw corpus for triplet extraction.
 
 
-Сonvert it to the standard preprocessed format consumed downstream by the
-per-dataset triplet-extraction scripts,
+Convert it to the standard preprocessed format consumed downstream by the
+triplet-extraction scripts,
 {sample_id: [paragraph_text, ...]}
-where the sample_id keys are kept verbatim so provenance survives,
-
+where the sample_id keys are kept verbatim so provenance survives.
 
 Usage (run from the repository root):
 
@@ -21,6 +20,9 @@ Usage (run from the repository root):
     python datasets/dataset_preprocessing/unified_preprocess.py -d musique \
         --input /path/to/musique_raw.jsonl -o /path/to/musique_preprocessed.json
 
+    # clinrecs: JSONL chunk records in -> one sample per clinical record out
+    python datasets/dataset_preprocessing/unified_preprocess.py -d clinrecs
+
     # Show every supported dataset and its default input
     python datasets/dataset_preprocessing/unified_preprocess.py --list
 
@@ -33,6 +35,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -76,12 +79,14 @@ def convert_musique_200(raw: Any) -> dict:
 def convert_edgar(raw: Any) -> dict:
     """EDGAR: a list of records that are already {document_id: text} dicts
     (possibly several pairs per record); all pairs are flattened into one
-    flat mapping.
+    flat mapping. Each document's text becomes a single-element paragraph
+    list so every dataset shares the same {sample_id: [paragraph_text, ...]}
+    shape (the legacy preprocess_dataset.py stored the bare string instead).
     """
     id2texts: dict = {}
     for elem in raw:
-        for key in elem:
-            id2texts[key] = elem[key]
+        for key, value in elem.items():
+            id2texts[key] = value if isinstance(value, list) else [value]
     return id2texts
 
 
@@ -94,6 +99,94 @@ def convert_hotpot(raw: Any) -> dict:
     for elem in raw:
         texts = [" ".join(item[1]) for item in elem["context"]]
         id2texts[elem["_id"]] = texts
+    return id2texts
+
+
+def convert_clinrecs(raw: Any) -> dict:
+    """clinrecs chunked corpus (data/clinrecs_chunked.jsonl): a JSONL list of
+    chunk records {"cr_id": ..., "section_id": ..., "chunk_idx": ...,
+    "text": ..., ...} 
+
+    Each clinical record (cr_id) is one sample; all of its chunk texts become
+    that sample's paragraph list, in the order the records appear in the input
+    file (so chunks of the same section stay contiguous and in chunk order,
+    as long as the file lists them contiguously).
+    """
+    id2texts: dict = {}
+    for elem in raw:
+        id2texts.setdefault(elem["cr_id"], []).append(elem["text"])
+    return id2texts
+
+
+# ---------------------------------------------------------------------------
+# Helpers for the BIE wrapper format
+# ---------------------------------------------------------------------------
+
+
+_TEXT_RE = re.compile(r'text = "(.*?)"\n\n#', re.DOTALL)
+
+
+def _extract_passage(wrapped: str) -> str:
+    """Pull the real passage out of BIE's code-completion-style wrapper.
+    Same regex and fallback as scripts/bie_benchmark/extract_triplets.py's
+    _extract_passage: if the wrapper pattern is not found, the input is
+    already clean text and is returned unchanged.
+    """
+    m = _TEXT_RE.search(wrapped)
+    return m.group(1) if m else wrapped
+
+
+def convert_bie(raw: Any) -> dict:
+    """BIE biomedical NER benchmark (data/BIE_test_extracted.json): a JSON file
+    whose top-level value is a ONE-ELEMENT list wrapping the real list of items
+    {"task_name": ..., "text": "<code-completion-style prompt wrapping the
+    passage>", "labels": ...}.
+
+    Unwraps the top level and replaces each item's "text" with the real
+    passage (see _extract_passage). Items carry no id field, so each one
+    becomes a single-paragraph sample keyed by its zero-based position in the
+    unwrapped list.
+    Returns {str(item_index): [passage]}.
+    """
+    items = raw[0] if isinstance(raw, list) and len(raw) == 1 and isinstance(raw[0], list) else raw
+    id2texts: dict = {}
+    for idx, item in enumerate(items):
+        id2texts[str(idx)] = [_extract_passage(item["text"])]
+    return id2texts
+
+
+def convert_mine(raw: Any) -> dict:
+    """MINE essays (data/mine/essays.json, produced by
+    scripts/mine_benchmark/download_mine.py): a JSON list of
+    {"id": ..., "topic": ..., "content": ...} records.
+
+    Each essay's content is split into paragraphs on blank lines ("\\n\\n");
+    whitespace-only paragraphs are dropped. Returns {essay_id: [paragraph, ...]}.
+    """
+    id2texts: dict = {}
+    for essay in raw:
+        paragraphs = [p for p in essay["content"].split("\n\n") if p.strip()]
+        id2texts[essay["id"]] = paragraphs
+    return id2texts
+
+
+def convert_text2kgbench(raw: Any) -> dict:
+    """Text2KGBench ground truth (data/text2kgbench/<source>/<ontology-id>/ground_truth.jsonl,
+    produced by scripts/text2kgbench_eval/download_text2kgbench.py): a JSONL list
+    of records, each one benchmark sentence with its gold triples.
+
+    Each record contributes its "sent" as the sample text, keyed by the
+    record's globally-unique "id" (e.g. "ont_2_music_test_1"). The gold
+    triples are evaluation data, not corpus text, so they are not part of the
+    preprocessed output (the judge eval reads ground_truth.jsonl directly).
+    Returns {sentence_id: [sentence]}.
+
+    NOTE: the data is per-ontology -- pass --input pointing at the domain you
+    want (the registered default is the downloader's own default domain).
+    """
+    id2texts: dict = {}
+    for record in raw:
+        id2texts[record["id"]] = [record["sent"]]
     return id2texts
 
 
@@ -130,6 +223,28 @@ DATASETS: dict[str, DatasetSpec] = {
         convert=convert_hotpot,
         default_input="datasets/hotpot.json",
         description="HotpotQA (records with _id and context lists)",
+    ),
+    "clinrecs": DatasetSpec(
+        convert=convert_clinrecs,
+        default_input="data/clinrecs_chunked.jsonl",
+        description="clinrecs chunked corpus: chunk texts grouped per clinical record (cr_id)",
+    ),
+    "bie": DatasetSpec(
+        convert=convert_bie,
+        default_input="data/BIE_test_extracted.json",
+        description="BIE benchmark: passages extracted from wrapped prompts, keyed by item index",
+    ),
+    "mine": DatasetSpec(
+        convert=convert_mine,
+        default_input="data/mine/essays.json",
+        description="MINE essays: content split into paragraphs per essay id",
+    ),
+    "text2kgbench": DatasetSpec(
+        convert=convert_text2kgbench,
+        # Matches download_text2kgbench.py's defaults (wikidata_tekgen/ont_2_music);
+        # the data is per-ontology, so pass --input for other domains.
+        default_input="data/text2kgbench/wikidata_tekgen/ont_2_music/ground_truth.jsonl",
+        description="Text2KGBench ground truth: sentence id -> sentence (per ontology)",
     ),
 }
 
@@ -220,7 +335,17 @@ def main() -> None:
         sys.exit(1)
 
     logger.info("Loading raw dataset %s (dataset '%s')...", input_path, args.dataset)
-    raw = load_raw_dataset(input_path)
+    try:
+        raw = load_raw_dataset(input_path)
+    except ValueError as exc:
+        # json.JSONDecodeError is a ValueError subclass; the .json/.jsonl
+        # extension check also raises ValueError.
+        logger.error(
+            "Failed to load raw dataset '%s' from %s (expected a .json or "
+            ".jsonl file containing valid JSON). Original error: %r",
+            args.dataset, input_path, exc,
+        )
+        sys.exit(1)
 
     logger.info("Converting with %s()...", spec.convert.__name__)
     try:
