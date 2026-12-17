@@ -233,7 +233,7 @@ def main():
             "proceeding without a proxy", config.llm.proxy_key_env,
         )
 
-    language = "ru" if args.ru else config.language
+    language = "en" if args.en else config.language
 
     thread_local = threading.local()
     all_extractors: list[LLMTripletExtractor] = []

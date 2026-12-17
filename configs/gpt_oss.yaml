@@ -8,6 +8,7 @@
 corpus_id: "my_corpus"
 input_path: "./data/musique_initial_triplets.jsonl"   # JSONL file, one raw triplet dict per line
 output_dir: "./output"
+language: "en"
 
 # ── LLM client ────────────────────────────────────────────────────────────────
 llm:
